@@ -466,24 +466,22 @@ export default function Hero() {
           </div>
 
           {/* RATING */}
+
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-0.5 text-[#00A66A]">
+            <div className="flex items-center gap-1 text-emerald-500">
               {Array.from({ length: 5 }).map((_, index) => (
-                <Star
-                  key={index}
-                  size={17}
-                  fill="currentColor"
-                  strokeWidth={0}
-                />
+                <span key={index} className="text-[24px]">
+                  ★
+                </span>
               ))}
             </div>
 
-            <p className="m-0 text-xs text-[#465672] sm:text-[13px]">
-              <strong className="font-extrabold text-[#0B1738]">
-                [RATING] / 5
-              </strong>{" "}
-              from [N] reviews on [Trustpilot]
-            </p>
+            <div className="text-[15px] text-[#344563]">
+              <strong className="font-extrabold text-[#101B38]">4.7 / 5</strong>
+              <span className="mx-1.5">·</span>
+              <strong className="font-bold text-[#101B38]">25+</strong>
+              <span className="ml-1">Customer Reviews</span>
+            </div>
           </div>
         </div>
 
