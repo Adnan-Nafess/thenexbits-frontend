@@ -1,23 +1,13 @@
-type Feature = {
-  name: string;
-  icon: "shield" | "globe" | "lock" | "phone" | "eye" | "zap";
-  color: string;
-};
-
-const features: Feature[] = [
-  { name: "Antivirus", icon: "shield", color: "#075BFF" },
-  { name: "Web shield", icon: "globe", color: "#075BFF" },
-  { name: "Ransomware", icon: "lock", color: "#00A96B" },
-  { name: "Anti-scam", icon: "phone", color: "#F04416" },
-  { name: "Privacy", icon: "eye", color: "#7547FF" },
-  { name: "PC speed-up", icon: "zap", color: "#7547FF" },
-];
+import type {
+  FeatureOverviewItem,
+  HomeContent,
+} from "@/services/home.service";
 
 function FeatureIcon({
   name,
   color,
 }: {
-  name: Feature["icon"];
+  name: FeatureOverviewItem["icon"];
   color: string;
 }) {
   const common = {
@@ -83,23 +73,26 @@ function FeatureIcon({
   }
 }
 
-export default function FeatureOverview() {
+export default function FeatureOverview({
+  content,
+}: {
+  content: HomeContent["featureOverview"];
+}) {
   return (
     <section className="bg-white px-5 py-[76px] sm:px-8 lg:py-[80px]">
       <div className="mx-auto max-w-[1136px]">
         <div className="mb-9 text-center">
           <h2 className="text-[28px] font-extrabold leading-tight tracking-[-1.2px] text-[#0B1735] sm:text-[36px]">
-            Everything your PC needs, in one app
+            {content.title}
           </h2>
 
           <p className="mt-4 text-[15px] leading-6 text-[#394766] sm:text-[17px]">
-            One install, one licence, six layers of protection that work
-            together.
+            {content.description}
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3">
-          {features.map((feature) => (
+          {content.items.map((feature) => (
             <div
               key={feature.name}
               className="flex min-h-[118px] flex-col items-center justify-center rounded-[16px] bg-[#F3F6FB] px-3 py-5 transition-transform duration-200 hover:-translate-y-1"

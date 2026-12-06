@@ -1,77 +1,20 @@
 import Link from "next/link";
 import { Check, ShieldCheck, ArrowRight, Building2, Star } from "lucide-react";
 
-const plans = [
-  {
-    name: "Antivirus",
-    subtitle: "Essential PC protection",
-    devices: "1 PC",
-    duration: "1 year",
-    price: "Contact for pricing",
-    priceDescription: "For 1 PC / year",
-    icon: ShieldCheck,
-    popular: false,
-    color: "#1680D9",
-    sideColor: "#07549B",
-    features: [
-      "Real-time antivirus",
-      "Web & phishing shield",
-      "Ransomware shield",
-      "USB scanning",
-      "Email support",
-    ],
-  },
-  {
-    name: "Total Security",
-    subtitle: "More protection for your devices",
-    devices: "Up to 5 PCs",
-    duration: "1 year",
-    price: "Contact for pricing",
-    priceDescription: "For up to 5 PCs / year",
-    icon: ShieldCheck,
-    popular: true,
-    color: "#0757E8",
-    sideColor: "#073A9B",
-    features: [
-      "Everything in Antivirus",
-      "Anti-scam & remote access shield",
-      "SMS alerts to family",
-      "Clean-up & privacy tools",
-      "Phone support",
-    ],
-  },
-  {
-    name: "Business",
-    subtitle: "Protection for your organisation",
-    devices: "5 PCs and up",
-    duration: "1 year",
-    price: "Request a quote",
-    priceDescription: "Volume pricing available",
-    icon: Building2,
-    popular: false,
-    color: "#263957",
-    sideColor: "#14233F",
-    features: [
-      "Everything in Total Security",
-      "Central admin console",
-      "Licence management",
-      "Locked policies",
-      "Priority support",
-    ],
-  },
-];
+import type { HomeContent } from "@/services/home.service";
 
 function ProductBox({
   name,
   color,
   sideColor,
   devices,
+  duration,
 }: {
   name: string;
   color: string;
   sideColor: string;
   devices: string;
-  popular: boolean;
+  duration: string;
 }) {
   return (
     <div className="relative flex h-[175px] w-[145px] shrink-0 items-stretch">
@@ -97,7 +40,7 @@ function ProductBox({
         </p>
 
         <div className="mt-auto border-t border-white/30 pt-2 text-[8px] font-semibold">
-          {devices} · 1 year
+          {devices} · {duration}
         </div>
       </div>
 
@@ -109,7 +52,11 @@ function ProductBox({
   );
 }
 
-export default function PricingSection() {
+export default function PricingSection({
+  content,
+}: {
+  content: HomeContent["pricing"];
+}) {
   return (
     <section
       id="pricing"
@@ -120,34 +67,31 @@ export default function PricingSection() {
         <div className="mx-auto mb-12 max-w-[680px] text-center">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[11px] font-bold text-[#D9E4FF]">
             <ShieldCheck size={14} className="text-[#FFC43D]" />
-            CHOOSE YOUR PROTECTION
+            {content.badge}
           </div>
 
           <h2 className="text-[34px] font-extrabold leading-tight tracking-[-1.4px] text-white sm:text-[42px] lg:text-[46px]">
-            Find the right protection for your needs
+            {content.title}
           </h2>
 
           <p className="mx-auto mt-4 max-w-[580px] text-[14px] leading-7 text-[#B9C6DF] sm:text-[16px]">
-            Compare Wings AV plans for individual PCs, multiple devices and
-            business environments.
+            {content.description}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-[12px] font-medium text-[#D3DDF0]">
-            <span className="flex items-center gap-1.5">
-              <Check size={15} className="text-[#42D99A]" />
-              Three protection plans
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Check size={15} className="text-[#42D99A]" />
-              10-day free trial
-            </span>
+            {content.highlights.map((highlight) => (
+              <span key={highlight} className="flex items-center gap-1.5">
+                <Check size={15} className="text-[#42D99A]" />
+                {highlight}
+              </span>
+            ))}
           </div>
         </div>
 
         {/* Pricing cards */}
         <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-3 lg:gap-5">
-          {plans.map((plan) => {
-            const Icon = plan.icon;
+          {content.plans.map((plan) => {
+            const Icon = plan.icon === "building" ? Building2 : ShieldCheck;
 
             return (
               <article
@@ -171,7 +115,7 @@ export default function PricingSection() {
                     color={plan.color}
                     sideColor={plan.sideColor}
                     devices={plan.devices}
-                    popular={plan.popular}
+                    duration={plan.duration}
                   />
 
                   <div className="min-w-0">
@@ -208,16 +152,14 @@ export default function PricingSection() {
                   </p>
 
                   <Link
-                    href={plan.name === "Business" ? "/contact" : "/#pricing"}
+                    href={plan.ctaHref}
                     className={`mt-5 flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full px-4 text-[13px] font-extrabold transition duration-200 hover:-translate-y-0.5 ${
                       plan.popular
                         ? "bg-[#0757FF] text-white hover:bg-[#0049DC]"
                         : "bg-[#EAF0FF] text-[#0757FF] hover:bg-[#DDE7FF]"
                     }`}
                   >
-                    {plan.name === "Business"
-                      ? "Get a business quote"
-                      : "Explore free trial"}
+                    {plan.ctaLabel}
                     <ArrowRight size={16} />
                   </Link>
                 </div>
@@ -252,7 +194,7 @@ export default function PricingSection() {
                       className="shrink-0 text-[#E5A91E]"
                       fill="currentColor"
                     />
-                    Product plan details subject to final confirmation.
+                    Includes 30-day money-back guarantee.
                   </div>
                 </div>
               </article>
@@ -262,9 +204,7 @@ export default function PricingSection() {
 
         {/* Pricing note */}
         <p className="mx-auto mt-8 max-w-[800px] text-center text-[11px] leading-6 text-[#AAB8D1]">
-          Pricing, discounts and licensing terms will be published after
-          confirmation. Purchases and licence activation are handled through the
-          desktop product workflow.
+          {content.footnote}
         </p>
       </div>
     </section>

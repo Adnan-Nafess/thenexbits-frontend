@@ -7,35 +7,33 @@ import {
   Smartphone,
 } from "lucide-react";
 
-const points = [
-  "Learn to recognise unfamiliar remote-access requests",
-  "Understand why unknown connection IDs deserve caution",
-  "Explore ways to keep family members informed about online scams",
-];
+import type { HomeContent } from "@/services/home.service";
 
-export default function ScamProtection() {
+export default function ScamProtection({
+  content,
+}: {
+  content: HomeContent["scamProtection"];
+}) {
   return (
     <section className="bg-white py-[58px] sm:py-[68px]">
       <div className="mx-auto grid max-w-[1136px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1.08fr] lg:gap-[68px]">
         {/* Text content */}
         <div className="max-w-[510px]">
           <span className="text-[11px] font-extrabold tracking-[1.8px] text-[#E64218]">
-            ONLY IN THE NEXBIT
+            {content.eyebrow}
           </span>
 
           <h2 className="mt-4 text-[31px] font-extrabold leading-[1.12] tracking-[-1.15px] text-[#0B1735] sm:text-[36px]">
-            That &quot;Microsoft support&quot; call
-            <br className="hidden xl:block" /> can&apos;t get into your PC
+            {content.titleLine1}
+            <br className="hidden xl:block" /> {content.titleLine2}
           </h2>
 
           <p className="mt-4 text-[15px] leading-[1.55] text-[#354463]">
-            Scammers may ask you to install remote-access applications such as
-            AnyDesk or TeamViewer. Understand the risks before allowing an
-            unfamiliar person to access your computer.
+            {content.description}
           </p>
 
           <ul className="mt-5 space-y-[9px]">
-            {points.map((point) => (
+            {content.points.map((point) => (
               <li
                 key={point}
                 className="flex items-start gap-[10px] text-[13px] leading-[1.55] text-[#14203B]"
@@ -51,15 +49,15 @@ export default function ScamProtection() {
           </ul>
 
           <Link
-            href="/features"
+            href={content.ctaHref}
             className="mt-4 inline-flex items-center gap-1 text-[14px] font-bold text-[#075CFF] underline underline-offset-2 hover:text-blue-800"
           >
-            How scam protection works
+            {content.ctaLabel}
             <ArrowRight size={15} />
           </Link>
         </div>
 
-        {/* Illustrative remote-session interface */}
+        {/* Remote-session alert preview */}
         <div className="relative flex min-h-[290px] items-center justify-center overflow-hidden rounded-[23px] bg-[#FFF0E9] p-5 sm:min-h-[295px] sm:p-8">
           <div className="absolute -right-12 -top-20 h-56 w-56 rounded-full bg-[#FFE5D9]" />
           <div className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[#FFE5D9]" />
@@ -74,16 +72,15 @@ export default function ScamProtection() {
 
                 <div className="min-w-0 flex-1">
                   <span className="text-[10px] font-extrabold tracking-[1.2px] text-[#E34B22]">
-                    ILLUSTRATIVE PREVIEW
+                    {content.previewTag}
                   </span>
 
                   <h3 className="mt-1 text-[15px] font-extrabold leading-5 text-[#101B38]">
-                    Someone tried to control this PC
+                    {content.previewTitle}
                   </h3>
 
                   <p className="mt-2 text-[12px] leading-[1.6] text-[#394766]">
-                    An unfamiliar remote-access connection request is shown here
-                    as an example of a security alert.
+                    {content.previewDescription}
                   </p>
                 </div>
               </div>
@@ -106,7 +103,7 @@ export default function ScamProtection() {
               </div>
 
               <p className="text-[11px] leading-5 text-[#394766]">
-                Example notification for a family member
+                {content.familyAlertText}
               </p>
 
               <ShieldCheck

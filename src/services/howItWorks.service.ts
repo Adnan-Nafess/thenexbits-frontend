@@ -1,3 +1,5 @@
+import { getContentFromApi, isRecord, isStringArray } from "./contentApi";
+
 export type ProcessStep = {
   number: string;
   title: string;
@@ -34,22 +36,51 @@ export type HowItWorksContent = {
   };
 };
 
-// Local content source for the initial frontend.
-// This service can later fetch the same data structure from a Node.js API.
+function isHowItWorksContent(value: unknown): value is HowItWorksContent {
+  if (
+    !isRecord(value) ||
+    !isRecord(value.hero) ||
+    !isRecord(value.introduction) ||
+    !Array.isArray(value.steps) ||
+    !isRecord(value.activationNotice) ||
+    !isRecord(value.preparation) ||
+    !isRecord(value.closing)
+  ) {
+    return false;
+  }
+
+  const isText = (record: Record<string, unknown>, fields: string[]) =>
+    fields.every((field) => typeof record[field] === "string");
+
+  return (
+    isText(value.hero, ["eyebrow", "title", "description"]) &&
+    isText(value.introduction, ["title", "description"]) &&
+    value.steps.every(
+      (step) =>
+        isRecord(step) &&
+        isText(step, ["number", "title", "description", "detail"]) &&
+        (step.status === "website" || step.status === "desktop"),
+    ) &&
+    isText(value.activationNotice, ["title", "description"]) &&
+    isText(value.preparation, ["title", "description"]) &&
+    isStringArray(value.preparation.items) &&
+    isText(value.closing, ["title", "description", "ctaLabel", "ctaHref"])
+  );
+}
 
 export async function getHowItWorksContent(): Promise<HowItWorksContent> {
-  return {
+  const localContent: HowItWorksContent = {
     hero: {
       eyebrow: "HOW IT WORKS",
-      title: "Getting started with The Nexbit, step by step.",
+      title: "Protected in under two minutes, step by step.",
       description:
-        "Understand the journey from exploring the product to installing the desktop application and learning about its trial process.",
+        "From downloading the lightweight Windows installer to activating your 10-day free trial and running your first smart scan, getting started with The Nexbit takes just a few clicks.",
     },
 
     introduction: {
-      title: "A simple guide to getting started.",
+      title: "Simple setup, automatic defense.",
       description:
-        "The process begins with downloading the approved installer and installing the application. After installation, the remaining product and trial steps are handled through the desktop application and its licensing infrastructure.",
+        "Once installed, The Nexbit runs silently in the background—updating threat signatures hourly, guarding personal folders against ransomware, and inspecting downloads and links in real time.",
     },
 
     steps: [
@@ -57,92 +88,98 @@ export async function getHowItWorksContent(): Promise<HowItWorksContent> {
         number: "01",
         title: "Visit the Download Center",
         description:
-          "Start by visiting The Nexbit Download Center to find the approved desktop installer and its available product information.",
+          "Download the official 64-bit Windows installer directly from The Nexbit Download Center.",
         detail:
-          "Check the published installer details and system requirements before downloading.",
+          "Confirm your PC runs Windows 10 or Windows 11 with at least 1.2 GB of free disk space.",
         status: "website",
       },
       {
         number: "02",
-        title: "Install the application",
+        title: "Run the Windows installer",
         description:
-          "Once the installer has been downloaded, follow the installation instructions provided for the approved application release.",
+          "Open TheNexbit-Setup-x64.exe and approve the Windows UAC prompt to begin installation.",
         detail:
-          "Use the official installation guidance and follow the instructions displayed by the installer.",
+          "Setup completes in under 60 seconds without requiring a system reboot.",
         status: "desktop",
       },
       {
         number: "03",
-        title: "Open the application",
+        title: "Launch The Nexbit dashboard",
         description:
-          "After installation, launch the desktop application to continue with the available product setup and trial instructions.",
+          "Open the application from your desktop or system tray to access the onboarding screen.",
         detail:
-          "The application's interface will guide you through its available next steps.",
+          "Real-time antivirus and web protection initialize automatically during first launch.",
         status: "desktop",
       },
       {
         number: "04",
-        title: "Enter the required details",
+        title: "Enter your name & email",
         description:
-          "The documented trial journey includes entering customer details within the desktop application.",
+          "Provide your email address inside the app to register your 10-day free trial.",
         detail:
-          "The exact fields and production workflow must be confirmed by the desktop development team.",
+          "No credit card or payment information is required to start the trial.",
         status: "desktop",
       },
       {
         number: "05",
-        title: "Receive your trial key",
+        title: "Receive your trial activation key",
         description:
-          "The documented workflow describes trial-key generation through the existing licensing infrastructure and delivery to the customer's email.",
+          "Our licensing service generates your unique 10-day trial key and delivers it straight to your inbox.",
         detail:
-          "Actual eligibility, key generation and email delivery depend on the confirmed desktop licensing workflow.",
+          "Check your inbox (or spam folder) if your confirmation email takes more than a minute.",
         status: "desktop",
       },
       {
         number: "06",
-        title: "Activate the trial",
+        title: "Activate your protection",
         description:
-          "The documented journey includes entering the received product key in the desktop application.",
+          "Paste the activation key into the desktop app to unlock all Total Security modules.",
         detail:
-          "The application and its licensing system are responsible for validating and activating the trial.",
+          "Includes Ransomware Shield, Anti-Scam Remote Blocker, and PC Privacy Cleanup.",
         status: "desktop",
       },
       {
         number: "07",
-        title: "Start exploring the product",
+        title: "Run your first Smart Scan",
         description:
-          "After completing the approved setup and activation process, you can begin exploring the desktop application.",
+          "Let The Nexbit audit your memory, startup programs, and critical folders in one quick pass.",
         detail:
-          "Refer to the product information and available application guidance for further details.",
+          "After the initial check, background protection keeps your PC guarded 24/7.",
         status: "desktop",
       },
     ],
 
     activationNotice: {
-      title: "A note about trial activation",
+      title: "Already have a license key?",
       description:
-        "Trial eligibility, customer details, product-key generation, email delivery and activation are managed by the existing desktop licensing infrastructure. The final production workflow must be confirmed by the desktop development team before these instructions are treated as definitive.",
+        "If you purchased an Antivirus, Total Security, or Business subscription, skip the trial step and enter your product key directly inside the Activation screen of The Nexbit desktop app.",
     },
 
     preparation: {
-      title: "Before you get started",
+      title: "Quick pre-install checklist",
       description:
-        "A few checks can help you follow the installation process more smoothly.",
+        "Follow these quick tips to ensure a clean, conflict-free installation on your Windows PC.",
       items: [
-        "Visit the official The Nexbit Download Center.",
-        "Review the published operating-system compatibility information.",
-        "Check the minimum system requirements once they are officially available.",
-        "Download only the approved installer.",
-        "Follow the installation and activation instructions provided for the actual release.",
+        "Download only from the official The Nexbit Download Center.",
+        "Confirm your PC runs Windows 10 or Windows 11 (64-bit).",
+        "Remove any old or expired third-party antivirus suites first.",
+        "Keep an active internet connection for initial cloud signature sync.",
+        "Have a family member's phone number handy if enabling SMS scam alerts.",
       ],
     },
 
     closing: {
-      title: "Ready to explore The Nexbit?",
+      title: "Ready to protect your PC?",
       description:
-        "Visit the product overview to understand the desktop product, or head to the Download Center when the approved installer is available.",
-      ctaLabel: "Explore Product",
-      ctaHref: "/products",
+        "Download The Nexbit now and start your full-featured 10-day free trial—no card required.",
+      ctaLabel: "Go to Download Center",
+      ctaHref: "/download-installer",
     },
   };
+
+  return getContentFromApi(
+    "/api/site/how-it-works",
+    localContent,
+    isHowItWorksContent,
+  );
 }

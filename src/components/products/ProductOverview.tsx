@@ -10,59 +10,23 @@ import {
   Gauge,
 } from "lucide-react";
 
-const benefits = [
-  "Simple and clear information",
-  "Security-focused resources",
-  "Easy-to-understand guidance",
-  "A user-friendly experience",
-];
+import type { ProductsContent } from "@/services/products.service";
 
-const securityAreas = [
-  {
-    number: "01",
-    icon: ScanSearch,
-    title: "Threat Scanning",
-    description:
-      "Understand how security scanning helps identify suspicious files and potential digital threats.",
-  },
-  {
-    number: "02",
-    icon: ShieldCheck,
-    title: "Real-Time Protection",
-    description:
-      "Learn about protection approaches designed to identify potential threats during everyday device use.",
-  },
-  {
-    number: "03",
-    icon: Globe,
-    title: "Web Protection",
-    description:
-      "Explore safer browsing practices and learn how to recognise suspicious websites.",
-  },
-  {
-    number: "04",
-    icon: ShieldAlert,
-    title: "Scam Awareness",
-    description:
-      "Understand common online scams, deceptive links and suspicious digital activity.",
-  },
-  {
-    number: "05",
-    icon: LockKeyhole,
-    title: "Privacy & Security",
-    description:
-      "Discover practical ways to protect personal information and improve your online privacy.",
-  },
-  {
-    number: "06",
-    icon: Gauge,
-    title: "Device Performance",
-    description:
-      "Explore device maintenance and performance-related guidance for a smoother experience.",
-  },
-];
+const areaIcons = {
+  scan: ScanSearch,
+  shield: ShieldCheck,
+  globe: Globe,
+  alert: ShieldAlert,
+  lock: LockKeyhole,
+  gauge: Gauge,
+} as const;
 
-export default function ProductOverview() {
+type Props = {
+  overview: ProductsContent["overview"];
+  securityAreas: ProductsContent["securityAreas"];
+};
+
+export default function ProductOverview({ overview, securityAreas }: Props) {
   return (
     <>
       {/* Introduction */}
@@ -70,22 +34,20 @@ export default function ProductOverview() {
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
-              About The Nexbit
+              {overview.eyebrow}
             </p>
 
             <h2 className="mt-4 text-3xl font-bold leading-tight tracking-tight text-slate-950 sm:text-4xl">
-              Making digital security easier to understand.
+              {overview.title}
             </h2>
 
             <p className="mt-5 text-base leading-8 text-slate-600">
-              Technology is part of almost everything we do. The Nexbit focuses
-              on making digital security more approachable through clear
-              information, useful resources and a simple experience.
+              {overview.description}
             </p>
           </div>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {benefits.map((benefit) => (
+            {overview.benefits.map((benefit) => (
               <div
                 key={benefit}
                 className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-5"
@@ -105,22 +67,21 @@ export default function ProductOverview() {
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
-              Explore Security
+              {securityAreas.eyebrow}
             </p>
 
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-              Explore the key areas of digital protection.
+              {securityAreas.title}
             </h2>
 
             <p className="mt-5 leading-8 text-slate-600">
-              Get familiar with important security concepts and understand how
-              they contribute to a safer digital experience.
+              {securityAreas.description}
             </p>
           </div>
 
           <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {securityAreas.map((area) => {
-              const Icon = area.icon;
+            {securityAreas.items.map((area) => {
+              const Icon = areaIcons[area.icon];
 
               return (
                 <article

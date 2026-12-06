@@ -1,3 +1,5 @@
+import { getContentFromApi, isRecord } from "./contentApi";
+
 export type AboutHeroContent = {
   eyebrow: string;
   title: string;
@@ -45,16 +47,58 @@ export type AboutContent = {
   };
 };
 
-// Current implementation uses local content.
-// Later this function can fetch the same structure from a Node.js API.
+function isAboutCard(value: unknown): value is AboutCard {
+  return (
+    isRecord(value) &&
+    typeof value.number === "string" &&
+    typeof value.title === "string" &&
+    typeof value.description === "string"
+  );
+}
+
+function isAboutContent(value: unknown): value is AboutContent {
+  if (
+    !isRecord(value) ||
+    !isRecord(value.hero) ||
+    !isRecord(value.hero.primaryCta) ||
+    !isRecord(value.hero.secondaryCta) ||
+    !isRecord(value.introduction) ||
+    !isRecord(value.focus) ||
+    !isRecord(value.approach) ||
+    !isRecord(value.closing)
+  ) {
+    return false;
+  }
+
+  const isText = (record: Record<string, unknown>, fields: string[]) =>
+    fields.every((field) => typeof record[field] === "string");
+
+  return (
+    isText(value.hero, ["eyebrow", "title", "description"]) &&
+    isText(value.hero.primaryCta, ["label", "href"]) &&
+    isText(value.hero.secondaryCta, ["label", "href"]) &&
+    isText(value.introduction, ["eyebrow", "title"]) &&
+    Array.isArray(value.introduction.paragraphs) &&
+    value.introduction.paragraphs.every(
+      (paragraph) => typeof paragraph === "string",
+    ) &&
+    isText(value.focus, ["eyebrow", "title", "description"]) &&
+    Array.isArray(value.focus.cards) &&
+    value.focus.cards.every(isAboutCard) &&
+    isText(value.approach, ["eyebrow", "title", "description"]) &&
+    Array.isArray(value.approach.cards) &&
+    value.approach.cards.every(isAboutCard) &&
+    isText(value.closing, ["title", "description", "ctaLabel", "ctaHref"])
+  );
+}
 
 export async function getAboutContent(): Promise<AboutContent> {
-  return {
+  const localContent: AboutContent = {
     hero: {
       eyebrow: "ABOUT THE NEXBIT",
-      title: "A clearer way to explore desktop security.",
+      title: "Modern Windows security built without bloat.",
       description:
-        "The Nexbit brings product information, security feature explanations and practical digital safety resources together in one place. Explore the product, understand its capabilities and find the information you need.",
+        "The Nexbit builds fast, reliable antivirus and anti-scam software for everyday Windows users and growing businesses—combining real-time threat detection with clear, honest protection.",
       primaryCta: {
         label: "Explore the Product",
         href: "/products",
@@ -66,99 +110,105 @@ export async function getAboutContent(): Promise<AboutContent> {
     },
 
     introduction: {
-      eyebrow: "GET TO KNOW THE NEXBIT",
-      title: "One place to understand the product and its purpose.",
+      eyebrow: "OUR MISSION",
+      title: "Serious malware defense that stays out of your way.",
       paragraphs: [
-        "The Nexbit is a website created to introduce a desktop security product and make its information easier to explore. Visitors can learn about the product, review its security-related capabilities, understand available plans and find relevant product guidance.",
-        "Rather than making visitors search across different places for basic information, this website brings product details, feature explanations, download information and educational resources into a structured experience.",
-        "Whether you are exploring desktop security software for the first time or comparing product information, The Nexbit provides a starting point for making a more informed decision.",
+        "Most traditional antivirus suites slow down startups, flood your screen with upsells, and still miss the social-engineering scams targeting everyday users today. We built The Nexbit to solve both problems in one lightweight Windows application.",
+        "Our security engine pairs local threat signatures with millisecond cloud hash verification, blocking viruses, zero-day ransomware, and phishing websites while keeping memory usage low.",
+        "Beyond files and links, The Nexbit also guards against live remote-access tech-support scams—pausing unauthorized AnyDesk or TeamViewer sessions and alerting trusted family members before damage happens.",
       ],
     },
 
     focus: {
-      eyebrow: "WHAT YOU CAN EXPLORE",
-      title: "Product information, organized around your needs.",
+      eyebrow: "WHAT WE PROTECT",
+      title: "Six core pillars inside one unified suite.",
       description:
-        "The website brings together the main information visitors may need before exploring or using the desktop product.",
+        "Every layer works together automatically so you never have to juggle separate utilities.",
       cards: [
         {
           number: "01",
-          title: "Product Overview",
+          title: "Real-Time Malware Defense",
           description:
-            "Understand what The Nexbit product is, explore its purpose and find the essential product information in one place.",
+            "Continuous background monitoring detects and quarantines trojans, spyware, worms, and suspicious scripts in real time.",
         },
         {
           number: "02",
-          title: "Security Features",
+          title: "Ransomware Folder Vault",
           description:
-            "Explore detailed explanations of the security-related feature areas presented on the product website.",
+            "Isolates Documents, Pictures, and Desktop folders so unauthorized apps cannot encrypt or tamper with your personal files.",
         },
         {
           number: "03",
-          title: "Plans & Pricing",
+          title: "Web & Phishing Shield",
           description:
-            "Review available trial and subscription information, including the details that are officially confirmed.",
+            "Inspects links before pages load to block spoofed banking portals, deceptive downloads, and malicious redirects.",
         },
         {
           number: "04",
-          title: "Product Downloads",
+          title: "Remote-Access Scam Guard",
           description:
-            "Find the download information, approved installer details and installation guidance when they are available.",
+            "Detects unexpected incoming remote-control requests and sends optional SMS alerts to a trusted family contact.",
         },
         {
           number: "05",
-          title: "Digital Safety Resources",
+          title: "Privacy & Trace Cleanup",
           description:
-            "Explore educational information about online safety, malware awareness and practical security topics.",
+            "Wipes browser tracking cookies, clears junk caches, and permanently shreds sensitive files when you need them gone.",
         },
         {
           number: "06",
-          title: "Help & Guidance",
+          title: "Central Business Console",
           description:
-            "Find answers to common product questions and discover the appropriate information channels.",
+            "Lets IT teams monitor office PCs, schedule scans, and manage endpoint seats from a single web dashboard.",
         },
       ],
     },
 
     approach: {
-      eyebrow: "OUR WEBSITE APPROACH",
-      title: "Information should be clear before decisions are made.",
+      eyebrow: "OUR ENGINEERING PRINCIPLES",
+      title: "Security should earn trust through transparency.",
       description:
-        "The Nexbit website is structured to help visitors understand the product instead of relying on unclear or unverified claims.",
+        "Every design choice in The Nexbit follows four core commitments to performance and user privacy.",
       cards: [
         {
           number: "01",
-          title: "Clear Product Information",
+          title: "Zero-Upload Cloud Privacy",
           description:
-            "Product descriptions and feature explanations should help visitors understand what is being presented.",
+            "Cloud lookups transmit only cryptographic file fingerprints—your personal documents never leave your PC.",
         },
         {
           number: "02",
-          title: "Understandable Guidance",
+          title: "Lightweight Footprint",
           description:
-            "Product navigation, download information and educational resources should be easy to find and follow.",
+            "Intelligent idle-time scheduling keeps CPU and memory overhead minimal during work, browsing, and gaming.",
         },
         {
           number: "03",
-          title: "Transparent Plan Details",
+          title: "Transparent Pricing",
           description:
-            "Pricing, subscription conditions and product availability should be displayed using confirmed information.",
+            "Clear annual plans with a full-featured 10-day free trial and a 30-day money-back guarantee.",
         },
         {
           number: "04",
-          title: "Useful Resources",
+          title: "Human-First Support",
           description:
-            "Security education and product guidance should help visitors learn about relevant digital safety topics.",
+            "Plain-English security alerts and direct access to real support specialists whenever you need help.",
         },
       ],
     },
 
     closing: {
-      title: "Explore The Nexbit at your own pace.",
+      title: "Experience cleaner, smarter PC protection.",
       description:
-        "Start with the product overview, discover the available feature information and explore the options presented on the website.",
-      ctaLabel: "Explore The Product",
-      ctaHref: "/products",
+        "Download The Nexbit today and start your 10-day free trial on Windows 10 or Windows 11.",
+      ctaLabel: "Download Free Trial",
+      ctaHref: "/download-installer",
     },
   };
+
+  return getContentFromApi(
+    "/api/site/about",
+    localContent,
+    isAboutContent,
+  );
 }

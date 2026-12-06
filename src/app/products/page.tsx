@@ -6,22 +6,31 @@ import Footer from "@/components/layout/Footer";
 import ProductHero from "@/components/products/ProductHero";
 import ProductOverview from "@/components/products/ProductOverview";
 import ProductClosing from "@/components/products/ProductClosing";
+import { getProductsContent } from "@/services/products.service";
 
 export const metadata: Metadata = {
   title: "Products | The Nexbit",
   description:
-    "Discover The Nexbit's approach to digital security, online safety, privacy and device protection.",
+    "Explore The Nexbit Antivirus & Total Security suite—real-time malware protection, ransomware shield, phishing blocking, and remote-access scam defense.",
 };
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const content = await getProductsContent();
+
   return (
     <>
       <Header />
 
       <main id="main-content" className="overflow-hidden bg-white">
-        <ProductHero />
-        <ProductOverview />
-        <ProductClosing />
+        <ProductHero content={content.hero} />
+        <ProductOverview
+          overview={content.overview}
+          securityAreas={content.securityAreas}
+        />
+        <ProductClosing
+          experience={content.experience}
+          closing={content.closing}
+        />
       </main>
 
       <Footer />

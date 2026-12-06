@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { ArrowDownToLine, Check, Star } from "lucide-react";
+import { ArrowDownToLine, Check } from "lucide-react";
+
+import type { HomeHeroContent } from "@/services/home.service";
 
 function HeroIllustration() {
   return (
@@ -407,54 +409,52 @@ function HeroIllustration() {
   );
 }
 
-export default function Hero() {
+export default function Hero({ content }: { content: HomeHeroContent }) {
   return (
     <section className="relative isolate w-full overflow-hidden bg-[#EDF2FF] text-[#0B1738]">
       <div className="mx-auto grid min-h-[735px] w-full max-w-[1440px] grid-cols-1 items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[48%_52%] lg:gap-0 lg:px-10 lg:py-14">
         {/* LEFT CONTENT */}
         <div className="relative z-10 mx-auto w-full max-w-[590px] lg:mx-0">
           <p className="mb-6 text-[11px] font-extrabold uppercase tracking-[1.5px] text-[#0757FF] sm:text-[13px]">
-            THENEXBIT TOTAL SECURITY 2026
+            {content.eyebrow}
           </p>
 
           <h1 className="m-0 text-[clamp(40px,5vw,60px)] font-extrabold leading-[1.03] tracking-[-2.5px] text-[#0B1738]">
-            <span className="block">Stop viruses.</span>
-            <span className="block">Stop scammers.</span>
-            <span className="block text-[#0757FF]">Stay one step</span>
-            <span className="block text-[#0757FF]">ahead.</span>
+            <span className="block">{content.headlineLines[0]}</span>
+            <span className="block">{content.headlineLines[1]}</span>
+            <span className="block text-[#0757FF]">
+              {content.headlineLines[2]}
+            </span>
+            <span className="block text-[#0757FF]">
+              {content.headlineLines[3]}
+            </span>
           </h1>
 
           <p className="mt-6 max-w-[530px] text-[16px] leading-[1.6] text-[#40516F] sm:text-[19px]">
-            Award-grade antivirus, ransomware protection and the only shield
-            that blocks remote-access scam calls before a stranger sees your
-            screen.
+            {content.description}
           </p>
 
           {/* CTA BUTTONS */}
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link
-              href="/#pricing"
+              href={content.primaryCta.href}
               className="inline-flex h-[56px] items-center justify-center gap-2.5 rounded-full bg-[#0757FF] px-7 text-sm font-bold text-white shadow-[0_7px_18px_rgba(7,87,255,0.15)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0049DC] hover:shadow-lg"
             >
               <ArrowDownToLine size={19} strokeWidth={2.5} />
-              Download free trial
+              {content.primaryCta.label}
             </Link>
 
             <Link
-              href="/pricing"
+              href={content.secondaryCta.href}
               className="inline-flex h-[56px] items-center justify-center rounded-full border-2 border-[#0B1738] bg-transparent px-7 text-sm font-bold text-[#0B1738] transition duration-200 hover:-translate-y-0.5 hover:bg-white"
             >
-              See plans &amp; prices
+              {content.secondaryCta.label}
             </Link>
           </div>
 
           {/* TRUST INDICATORS */}
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-            {[
-              "15 days free, no card",
-              "Windows 10 & 11",
-              "30-day money-back guarantee",
-            ].map((item) => (
+            {content.trustIndicators.map((item) => (
               <span
                 key={item}
                 className="inline-flex items-center gap-1.5 whitespace-nowrap text-[11px] font-medium text-[#465672] sm:text-xs"
@@ -477,10 +477,11 @@ export default function Hero() {
             </div>
 
             <div className="text-[15px] text-[#344563]">
-              <strong className="font-extrabold text-[#101B38]">4.7 / 5</strong>
+              <strong className="font-extrabold text-[#101B38]">
+                {content.ratingScore}
+              </strong>
               <span className="mx-1.5">·</span>
-              <strong className="font-bold text-[#101B38]">25+</strong>
-              <span className="ml-1">Customer Reviews</span>
+              <span>{content.ratingLabel}</span>
             </div>
           </div>
         </div>

@@ -8,121 +8,78 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-const comparisonRows = [
-  {
-    label: "Plan availability",
-    trial: "Available",
-    paid: "To be confirmed",
-  },
-  {
-    label: "Price",
-    trial: "Free",
-    paid: "To be confirmed",
-  },
-  {
-    label: "Duration",
-    trial: "10 days",
-    paid: "To be confirmed",
-  },
-  {
-    label: "Device limit",
-    trial: "To be confirmed",
-    paid: "To be confirmed",
-  },
-  {
-    label: "Included capabilities",
-    trial: "Refer to verified product information",
-    paid: "To be confirmed",
-  },
-  {
-    label: "Activation process",
-    trial: "Subject to desktop workflow",
-    paid: "To be confirmed",
-  },
-];
+import type { PricingContent } from "@/services/pricing.service";
 
-const faqs = [
-  {
-    question: "Is The Nexbit free to try?",
-    answer:
-      "The current product plan includes a 10-day free trial. Please visit the Download Center for the approved download and trial instructions.",
-  },
-  {
-    question: "How long does the free trial last?",
-    answer:
-      "The trial period specified in the project requirements is 10 days. Any additional eligibility or activation conditions will be explained in the final product instructions.",
-  },
-  {
-    question: "What happens after the trial expires?",
-    answer:
-      "The post-trial experience and available options are subject to confirmation from the product team. We will publish the verified information here.",
-  },
-  {
-    question: "Can I purchase a subscription directly from this website?",
-    answer:
-      "No. This website does not process payments or provide online checkout. Subscription purchase and activation are handled through the approved external process.",
-  },
-  {
-    question: "How many devices can I protect with a subscription?",
-    answer:
-      "Device limits have not yet been confirmed. The final subscription information will specify the applicable device limits for each plan.",
-  },
-  {
-    question: "Where can I find download and installation instructions?",
-    answer:
-      "Visit the Download Center for the approved installer information and installation guidance once those details are published.",
-  },
-];
+const checklistIcons = {
+  laptop: Laptop,
+  shield: ShieldCheck,
+  file: FileCheck2,
+} as const;
 
-export default function PricingDetails() {
+type Props = {
+  comparison: PricingContent["comparison"];
+  checklist: PricingContent["checklist"];
+  faqs: PricingContent["faqs"];
+  closing: PricingContent["closing"];
+};
+
+export default function PricingDetails({
+  comparison,
+  checklist,
+  faqs,
+  closing,
+}: Props) {
   return (
     <>
       <section className="bg-slate-50 px-6 py-20 md:px-10 lg:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
             <span className="text-sm font-bold uppercase tracking-[0.2em] text-blue-600">
-              Compare Options
+              {comparison.eyebrow}
             </span>
 
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 md:text-4xl">
-              Understand the available options
+              {comparison.title}
             </h2>
 
             <p className="mt-5 leading-8 text-slate-600">
-              Review the information currently available for the trial and
-              upcoming subscription plans. Unconfirmed details are clearly
-              marked rather than estimated.
+              {comparison.description}
             </p>
           </div>
 
-          <div className="mt-12 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div className="grid grid-cols-3 bg-slate-950 px-5 py-5 text-sm font-semibold text-white md:px-8">
-              <div>Plan details</div>
-              <div className="text-center">Free Trial</div>
-              <div className="text-center">Paid Plans</div>
-            </div>
-
-            {comparisonRows.map((row, index) => (
-              <div
-                key={row.label}
-                className={`grid grid-cols-3 items-center gap-2 px-5 py-5 text-xs md:px-8 md:text-sm ${
-                  index % 2 === 0 ? "bg-white" : "bg-slate-50"
-                }`}
-              >
-                <div className="font-semibold text-slate-800">{row.label}</div>
-                <div className="text-center leading-6 text-slate-600">
-                  {row.trial}
-                </div>
-                <div className="text-center leading-6 text-slate-500">
-                  {row.paid}
-                </div>
+          <div className="mt-12 overflow-x-auto rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div className="min-w-[640px]">
+              <div className="grid grid-cols-4 bg-slate-950 px-6 py-5 text-sm font-semibold text-white md:px-8">
+                <div>Feature</div>
+                <div className="text-center">Antivirus</div>
+                <div className="text-center text-blue-300">Total Security</div>
+                <div className="text-center">Business</div>
               </div>
-            ))}
+
+              {comparison.rows.map((row, index) => (
+                <div
+                  key={row.label}
+                  className={`grid grid-cols-4 items-center gap-2 px-6 py-5 text-xs md:px-8 md:text-sm ${
+                    index % 2 === 0 ? "bg-white" : "bg-slate-50"
+                  }`}
+                >
+                  <div className="font-semibold text-slate-800">{row.label}</div>
+                  <div className="text-center leading-6 text-slate-600">
+                    {row.antivirus}
+                  </div>
+                  <div className="text-center font-semibold leading-6 text-blue-700">
+                    {row.totalSecurity}
+                  </div>
+                  <div className="text-center leading-6 text-slate-600">
+                    {row.business}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <p className="mt-5 text-center text-xs leading-6 text-slate-400">
-            Subscription details will be updated after official product and
-            commercial confirmation.
+          <p className="mt-5 text-center text-xs leading-6 text-slate-500">
+            {comparison.footnote}
           </p>
         </div>
       </section>
@@ -132,41 +89,20 @@ export default function PricingDetails() {
           <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
             <div>
               <span className="text-sm font-bold uppercase tracking-[0.2em] text-blue-600">
-                Before You Choose
+                {checklist.eyebrow}
               </span>
 
               <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 md:text-4xl">
-                Know what to check before selecting a plan
+                {checklist.title}
               </h2>
 
               <p className="mt-5 leading-8 text-slate-600">
-                Choosing a software plan should be based on your actual
-                requirements. Once the subscription details are confirmed,
-                review these important points before making a decision.
+                {checklist.description}
               </p>
 
               <div className="mt-8 space-y-6">
-                {[
-                  {
-                    icon: Laptop,
-                    title: "Device compatibility",
-                    description:
-                      "Check the officially supported operating system and system requirements.",
-                  },
-                  {
-                    icon: ShieldCheck,
-                    title: "Included capabilities",
-                    description:
-                      "Understand which product capabilities are included in the selected subscription.",
-                  },
-                  {
-                    icon: FileCheck2,
-                    title: "Subscription conditions",
-                    description:
-                      "Review the billing period, device limits, renewal conditions, and applicable terms.",
-                  },
-                ].map((item) => {
-                  const Icon = item.icon;
+                {checklist.items.map((item) => {
+                  const Icon = checklistIcons[item.icon];
 
                   return (
                     <div key={item.title} className="flex gap-4">
@@ -194,13 +130,11 @@ export default function PricingDetails() {
               </div>
 
               <h3 className="mt-7 text-2xl font-bold text-slate-950">
-                Need help understanding your options?
+                {checklist.helpCardTitle}
               </h3>
 
               <p className="mt-4 leading-8 text-slate-600">
-                Visit the relevant product pages to learn more about The Nexbit,
-                or contact the team for enquiries about available subscription
-                information.
+                {checklist.helpCardDescription}
               </p>
 
               <div className="mt-8 flex flex-col gap-3">
@@ -229,21 +163,18 @@ export default function PricingDetails() {
         <div className="mx-auto max-w-4xl">
           <div className="text-center">
             <span className="text-sm font-bold uppercase tracking-[0.2em] text-blue-600">
-              FAQs
+              {faqs.eyebrow}
             </span>
 
             <h2 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 md:text-4xl">
-              Frequently asked questions
+              {faqs.title}
             </h2>
 
-            <p className="mt-4 leading-8 text-slate-600">
-              Find answers to common questions about The Nexbit trial,
-              subscriptions, and purchasing process.
-            </p>
+            <p className="mt-4 leading-8 text-slate-600">{faqs.description}</p>
           </div>
 
           <div className="mt-12 space-y-4">
-            {faqs.map((faq) => (
+            {faqs.items.map((faq) => (
               <details
                 key={faq.question}
                 className="group rounded-2xl border border-slate-200 bg-white p-6"
@@ -268,20 +199,17 @@ export default function PricingDetails() {
       <section className="bg-white px-6 py-16 md:px-10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-7 rounded-3xl bg-gradient-to-r from-blue-700 to-indigo-700 px-8 py-12 text-center text-white md:flex-row md:px-12 md:text-left">
           <div>
-            <h2 className="text-2xl font-bold md:text-3xl">
-              Ready to explore The Nexbit?
-            </h2>
+            <h2 className="text-2xl font-bold md:text-3xl">{closing.title}</h2>
             <p className="mt-3 max-w-2xl leading-7 text-blue-100">
-              Visit the Download Center to review the available product download
-              and trial information.
+              {closing.description}
             </p>
           </div>
 
           <Link
-            href="/download"
+            href={closing.ctaHref}
             className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-white px-6 py-4 font-semibold text-blue-700 transition hover:bg-blue-50"
           >
-            Visit Download Center
+            {closing.ctaLabel}
             <ArrowRight size={18} />
           </Link>
         </div>

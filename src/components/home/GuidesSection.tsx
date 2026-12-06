@@ -7,43 +7,19 @@ import {
   Clock3,
 } from "lucide-react";
 
-const guides = [
-  {
-    category: "ONLINE SAFETY",
-    title: "How to recognise a phishing website",
-    description:
-      "Learn how to identify suspicious links, fake websites and common warning signs before sharing personal information.",
-    readTime: "5 min read",
-    icon: Globe,
-    iconColor: "text-[#0757FF]",
-    iconBg: "bg-[#E7EEFF]",
-    number: "01",
-  },
-  {
-    category: "SCAM PROTECTION",
-    title: "How to stay safe from remote-access scams",
-    description:
-      "Understand how remote-access scams work and what to do when someone unexpectedly asks to access your computer.",
-    readTime: "6 min read",
-    icon: ShieldCheck,
-    iconColor: "text-[#079568]",
-    iconBg: "bg-[#E2F7ED]",
-    number: "02",
-  },
-  {
-    category: "DEVICE SECURITY",
-    title: "Simple ways to improve your PC security",
-    description:
-      "Explore practical security habits that can help protect your computer, files and everyday digital activities.",
-    readTime: "4 min read",
-    icon: LockKeyhole,
-    iconColor: "text-[#D97728]",
-    iconBg: "bg-[#FFF0E3]",
-    number: "03",
-  },
-];
+import type { HomeContent } from "@/services/home.service";
 
-export default function GuidesSection() {
+const guideIcons = {
+  globe: Globe,
+  shield: ShieldCheck,
+  lock: LockKeyhole,
+} as const;
+
+export default function GuidesSection({
+  content,
+}: {
+  content: HomeContent["guides"];
+}) {
   return (
     <section
       id="guides"
@@ -54,32 +30,31 @@ export default function GuidesSection() {
         <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div className="max-w-[650px]">
             <p className="mb-3 text-[11px] font-extrabold tracking-[1.5px] text-[#0757FF]">
-              THE NEXBIT · LEARNING CENTRE
+              {content.eyebrow}
             </p>
 
             <h2 className="text-[31px] font-extrabold leading-tight tracking-[-1.2px] text-[#0B1738] sm:text-[38px]">
-              Stay safe online with practical guides
+              {content.title}
             </h2>
 
             <p className="mt-3 max-w-[580px] text-[14px] leading-7 text-[#53627D] sm:text-[15px]">
-              Explore useful information about online safety, scam awareness and
-              protecting your devices.
+              {content.description}
             </p>
           </div>
 
           <Link
-            href="/#guides"
+            href={content.ctaHref}
             className="inline-flex shrink-0 items-center gap-2 text-[13px] font-bold text-[#0757FF] transition hover:gap-3"
           >
-            Explore all guides
+            {content.ctaLabel}
             <ArrowRight size={17} />
           </Link>
         </div>
 
         {/* Guide cards */}
         <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {guides.map((guide) => {
-            const Icon = guide.icon;
+          {content.items.map((guide) => {
+            const Icon = guideIcons[guide.icon];
 
             return (
               <article
@@ -122,14 +97,14 @@ export default function GuidesSection() {
                     {guide.description}
                   </p>
 
-                  <div className="mt-auto mt-5 flex items-center justify-between border-t border-[#EDF0F5] pt-5">
+                  <div className="mt-auto flex items-center justify-between border-t border-[#EDF0F5] pt-5">
                     <span className="flex items-center gap-1.5 text-[11px] font-medium text-[#8490A5]">
                       <Clock3 size={13} />
                       {guide.readTime}
                     </span>
 
                     <Link
-                      href="/#guides"
+                      href={`/blog/${guide.slug}`}
                       className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#0757FF] transition group-hover:gap-2.5"
                     >
                       Read guide
@@ -144,7 +119,7 @@ export default function GuidesSection() {
 
         {/* Bottom note */}
         <p className="mt-6 text-center text-[11px] text-[#8490A5]">
-          Educational information to help you make safer decisions online.
+          {content.footnote}
         </p>
       </div>
     </section>

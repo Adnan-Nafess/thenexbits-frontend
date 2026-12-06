@@ -1,27 +1,6 @@
-const badges = [
-  {
-    name: "AV-TEST",
-    detail: "Independent security testing",
-    logo: "/logos/av-test.jpg",
-  },
-  {
-    name: "AV-Comparatives",
-    detail: "Security product testing",
-    logo: "/logos/av-comparatives.png",
-  },
-  {
-    name: "Virus Bulletin",
-    detail: "VB100 testing programme",
-    logo: "/logos/virus-bulletin.png",
-  },
-  {
-    name: "AMTSO",
-    detail: "Anti-malware testing standards",
-    logo: "/logos/amtso.svg",
-  },
-];
+import type { TrustBadgeItem } from "@/services/home.service";
 
-export default function TrustBadges() {
+export default function TrustBadges({ badges }: { badges: TrustBadgeItem[] }) {
   return (
     <section className="border-b border-[#D9E0EC] bg-white">
       <div className="mx-auto grid min-h-[110px] max-w-[1136px] grid-cols-1 items-center gap-5 px-5 py-6 sm:grid-cols-2 sm:px-8 lg:grid-cols-4 lg:gap-8 lg:py-0">

@@ -41,7 +41,7 @@ export default function ContactPage() {
     <>
       <Header />
 
-      <main>
+      <main id="main-content">
         <ContactHero />
 
         {/* Contact form section */}

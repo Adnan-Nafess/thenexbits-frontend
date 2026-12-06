@@ -9,93 +9,53 @@ import {
   Gauge,
 } from "lucide-react";
 
-const statistics = [
-  {
-    value: "10 Days",
-    label: "Free trial period",
-    icon: Clock3,
-  },
-  {
-    value: "3 Plans",
-    label: "Protection plans available",
-    icon: ShieldCheck,
-  },
-  {
-    value: "Up to 5",
-    label: "PCs with Total Security",
-    icon: Monitor,
-  },
-];
+import type { HomeContent } from "@/services/home.service";
 
-const features = [
-  {
-    icon: ScanSearch,
-    title: "Real-time protection",
-    description:
-      "Wings AV includes antivirus scanning and real-time protection to help identify potential threats.",
-    tag: "ANTIVIRUS",
-    iconBg: "bg-[#E4EDFF]",
-    iconColor: "text-[#075CFF]",
-  },
-  {
-    icon: Globe,
-    title: "Safer browsing",
-    description:
-      "Web protection helps protect your browsing experience against potentially unsafe websites.",
-    tag: "WEB PROTECTION",
-    iconBg: "bg-[#E1F7EE]",
-    iconColor: "text-[#079568]",
-  },
-  {
-    icon: Usb,
-    title: "USB protection",
-    description:
-      "USB protection and disk scanning help check removable storage and files for potential threats.",
-    tag: "DEVICE PROTECTION",
-    iconBg: "bg-[#FFF0E3]",
-    iconColor: "text-[#E77A25]",
-  },
-];
+const statIcons = {
+  clock: Clock3,
+  shield: ShieldCheck,
+  monitor: Monitor,
+} as const;
 
-const additionalFeatures = [
-  {
-    icon: LockKeyhole,
-    label: "Privacy protection",
-  },
-  {
-    icon: Gauge,
-    label: "Performance optimization",
-  },
-  {
-    icon: ShieldCheck,
-    label: "Anti-Scam protection",
-  },
-];
+const featureIcons = {
+  scan: ScanSearch,
+  globe: Globe,
+  usb: Usb,
+} as const;
 
-export default function SocialProofSection() {
+const capabilityIcons = {
+  lock: LockKeyhole,
+  gauge: Gauge,
+  shield: ShieldCheck,
+} as const;
+
+export default function SocialProofSection({
+  content,
+}: {
+  content: HomeContent["socialProof"];
+}) {
   return (
     <section className="w-full bg-white px-5 py-16 sm:px-8 lg:py-20">
       <div className="mx-auto max-w-[1136px]">
         {/* Heading */}
         <div className="mb-9 text-center">
           <p className="mb-3 text-[11px] font-extrabold tracking-[1.5px] text-[#075CFF]">
-            THE NEXBIT · WINGS AV
+            {content.eyebrow}
           </p>
 
           <h2 className="text-[30px] font-extrabold leading-tight tracking-[-1.2px] text-[#0B1738] sm:text-[36px] lg:text-[38px]">
-            Built for everyday digital protection
+            {content.title}
           </h2>
 
           <p className="mx-auto mt-3 max-w-[620px] text-[14px] leading-7 text-[#53627D] sm:text-[16px]">
-            Explore Wings AV protection options and the security capabilities
-            designed for home users and businesses.
+            {content.description}
           </p>
         </div>
 
         {/* Statistics */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {statistics.map((item) => {
-            const Icon = item.icon;
+          {content.statistics.map((item) => {
+            const Icon = statIcons[item.icon];
 
             return (
               <div
@@ -122,8 +82,8 @@ export default function SocialProofSection() {
 
         {/* Feature cards */}
         <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {features.map((feature) => {
-            const Icon = feature.icon;
+          {content.features.map((feature) => {
+            const Icon = featureIcons[feature.icon];
 
             return (
               <article
@@ -158,8 +118,8 @@ export default function SocialProofSection() {
 
         {/* Additional capabilities */}
         <div className="mt-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 rounded-[16px] bg-[#F3F6FB] px-5 py-6">
-          {additionalFeatures.map((feature) => {
-            const Icon = feature.icon;
+          {content.additionalCapabilities.map((feature) => {
+            const Icon = capabilityIcons[feature.icon];
 
             return (
               <div
@@ -175,9 +135,7 @@ export default function SocialProofSection() {
 
         {/* Source note */}
         <p className="mx-auto mt-5 max-w-[850px] text-center text-[11px] leading-relaxed text-[#8490A5]">
-          Product capabilities are based on the project requirements and should
-          be confirmed against the current released Wings AV application before
-          publication.
+          {content.footnote}
         </p>
       </div>
     </section>

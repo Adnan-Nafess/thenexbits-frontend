@@ -42,7 +42,7 @@ export default function Header() {
       {/* Announcement Bar */}
       <div className="flex min-h-[48px] items-center justify-center bg-[#FFCC43] px-4 py-2 text-center text-[16px] font-bold text-[#101827] sm:text-[20px]">
         <p>
-          Discover desktop security from The Nexbits.
+          Discover desktop security from The Nexbit.
           <Link
             href="/products"
             className="ml-3 underline underline-offset-2 hover:text-blue-800"
@@ -53,56 +53,77 @@ export default function Header() {
       </div>
 
       {/* Utility Navigation */}
-      <div className="hidden h-[36px] items-center gap-6 bg-[#0B1735] px-6 text-white lg:flex 2xl:px-9">
-        <Link
-          href="/"
-          onClick={closeMenus}
-          className="text-[14px] font-bold text-white"
+      <div className="hidden h-[36px] items-center justify-between bg-[#0B1735] px-6 text-white lg:flex 2xl:px-9">
+        <nav aria-label="Utility navigation" className="flex items-center gap-6">
+          <Link
+            href="/"
+            onClick={closeMenus}
+            className="text-[14px] font-bold text-white"
+          >
+            For home
+          </Link>
+          <Link
+            href="/products"
+            onClick={closeMenus}
+            className="text-[14px] font-medium text-slate-300 transition hover:text-white"
+          >
+            Product
+          </Link>
+          <Link
+            href="/features"
+            onClick={closeMenus}
+            className="text-[14px] font-medium text-slate-300 transition hover:text-white"
+          >
+            Features
+          </Link>
+        </nav>
+        <nav
+          aria-label="Support navigation"
+          className="flex items-center gap-6 text-[14px] font-medium text-slate-300"
         >
-          For home
-        </Link>
-        <Link
-          href="/products"
-          onClick={closeMenus}
-          className="text-[14px] font-medium text-slate-300 transition hover:text-white"
-        >
-          Product
-        </Link>
-        <Link
-          href="/features"
-          onClick={closeMenus}
-          className="text-[14px] font-medium text-slate-300 transition hover:text-white"
-        >
-          Features
-        </Link>
+          <Link
+            href="/support"
+            onClick={closeMenus}
+            className="transition hover:text-white"
+          >
+            Support
+          </Link>
+          <Link
+            href="/contact"
+            onClick={closeMenus}
+            className="transition hover:text-white"
+          >
+            Contact us
+          </Link>
+        </nav>
       </div>
 
       {/* Main Navigation */}
       <div className="border-b border-slate-200">
-        <div className="flex h-[76px] items-center justify-between gap-4 px-4 sm:px-6 min-[1200px]:justify-start min-[1200px]:gap-0 min-[1200px]:px-6 2xl:h-[114px] 2xl:px-9">
+        <div className="flex h-[76px] items-center justify-between gap-4 px-4 sm:px-6 min-[1024px]:justify-start min-[1024px]:gap-0 min-[1024px]:px-4 min-[1200px]:px-6">
           {/* Brand */}
           <Link
             href="/"
-            aria-label="The Nexbits home"
-            className="flex shrink-0 items-center gap-2.5 2xl:gap-4"
+            aria-label="The Nexbit home"
+            className="flex shrink-0 items-center gap-2.5 min-[1024px]:gap-2 min-[1200px]:gap-2.5"
           >
-            <span className="flex h-[40px] w-[40px] items-center justify-center rounded-[10px] bg-[#075CFF] text-white 2xl:h-[56px] 2xl:w-[56px] 2xl:rounded-[14px]">
+            <span className="flex h-[40px] w-[40px] items-center justify-center rounded-[10px] bg-[#075CFF] text-white min-[1024px]:h-[34px] min-[1024px]:w-[34px] min-[1200px]:h-[40px] min-[1200px]:w-[40px]">
               <ShieldCheck
                 size={27}
                 strokeWidth={2.3}
-                className="2xl:h-9 2xl:w-9"
+                className="min-[1024px]:h-6 min-[1024px]:w-6 min-[1200px]:h-[27px] min-[1200px]:w-[27px]"
               />
             </span>
 
-            <span className="whitespace-nowrap text-[20px] font-extrabold tracking-[-0.8px] text-[#101B38] sm:text-[22px] 2xl:text-[34px] 2xl:tracking-[-1.2px]">
-              THE NEXBITS
+            <span className="whitespace-nowrap text-[20px] font-extrabold tracking-[-0.8px] text-[#101B38] sm:text-[22px] min-[1024px]:text-[18px] min-[1200px]:text-[22px]">
+              THE NEXBIT
             </span>
           </Link>
 
           {/* Desktop Navigation */}
           <nav
             aria-label="Main navigation"
-            className="hidden h-full items-center gap-3 min-[1200px]:ml-4 min-[1200px]:flex min-[1200px]:flex-1 2xl:ml-10 2xl:gap-6"
+            className="hidden h-full min-w-0 flex-1 items-center gap-1 min-[1024px]:ml-3 min-[1024px]:flex min-[1200px]:ml-4 min-[1200px]:gap-3"
           >
             {dropdowns.map((dropdown) => (
               <Fragment key={dropdown.label}>
@@ -118,12 +139,12 @@ export default function Header() {
                           : dropdown.label,
                       )
                     }
-                    className="flex h-full items-center gap-1 whitespace-nowrap text-[14px] font-semibold text-[#101B38] transition hover:text-[#075CFF] 2xl:text-[18px]"
+                    className="flex h-full items-center gap-1 whitespace-nowrap text-[12px] font-semibold text-[#101B38] transition hover:text-[#075CFF] min-[1200px]:text-[14px]"
                   >
                     {dropdown.label}
                     <ChevronDown
                       size={14}
-                      className={`transition-transform 2xl:h-[17px] 2xl:w-[17px] ${
+                      className={`transition-transform ${
                         activeDropdown === dropdown.label ? "rotate-180" : ""
                       }`}
                     />
@@ -150,7 +171,7 @@ export default function Header() {
                     <Link
                       href="/products"
                       onClick={closeMenus}
-                      className="whitespace-nowrap text-[14px] font-semibold text-[#101B38] transition hover:text-[#075CFF] 2xl:text-[18px]"
+                      className="whitespace-nowrap text-[12px] font-semibold text-[#101B38] transition hover:text-[#075CFF] min-[1200px]:text-[14px]"
                     >
                       Product Overview
                     </Link>
@@ -158,7 +179,7 @@ export default function Header() {
                     <Link
                       href="/features"
                       onClick={closeMenus}
-                      className="whitespace-nowrap text-[14px] font-semibold text-[#101B38] transition hover:text-[#075CFF] 2xl:text-[18px]"
+                      className="whitespace-nowrap text-[12px] font-semibold text-[#101B38] transition hover:text-[#075CFF] min-[1200px]:text-[14px]"
                     >
                       Features
                     </Link>
@@ -170,17 +191,17 @@ export default function Header() {
             <Link
               href="/pricing"
               onClick={closeMenus}
-              className="whitespace-nowrap text-[14px] font-semibold text-[#101B38] transition hover:text-[#075CFF] 2xl:text-[18px]"
+              className="whitespace-nowrap text-[12px] font-semibold text-[#101B38] transition hover:text-[#075CFF] min-[1200px]:text-[14px]"
             >
               Plans & pricing
             </Link>
           </nav>
 
           {/* Right CTA */}
-          <div className="ml-auto hidden shrink-0 items-center min-[1200px]:flex">
+          <div className="ml-auto hidden shrink-0 items-center min-[1024px]:flex">
             <Link
               href="/products"
-              className="inline-flex h-[50px] w-[190px] items-center justify-center rounded-full bg-[#075CFF] px-4 text-[16px] font-bold text-white transition hover:bg-blue-700 min-[1200px]:h-[44px] min-[1200px]:w-[160px] min-[1200px]:text-[14px] 2xl:h-[66px] 2xl:w-[222px] 2xl:text-[18px]"
+              className="inline-flex h-[40px] w-[140px] items-center justify-center rounded-full bg-[#075CFF] px-3 text-[12px] font-bold text-white transition hover:bg-blue-700 min-[1200px]:h-[44px] min-[1200px]:w-[160px] min-[1200px]:text-[14px]"
             >
               Explore product
             </Link>
@@ -193,7 +214,7 @@ export default function Header() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMobileOpen((value) => !value)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-[#101B38] min-[1200px]:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-[#101B38] min-[1024px]:hidden"
           >
             {mobileOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
@@ -205,7 +226,7 @@ export default function Header() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="absolute left-0 top-full max-h-[calc(100vh-100px)] w-full overflow-y-auto border-b border-slate-200 bg-white px-5 py-4 shadow-xl min-[1200px]:hidden"
+          className="absolute left-0 top-full max-h-[calc(100vh-100px)] w-full overflow-y-auto border-b border-slate-200 bg-white px-5 py-4 shadow-xl min-[1024px]:hidden"
         >
           <Link
             href="/"
@@ -281,6 +302,22 @@ export default function Header() {
             className="block border-b border-slate-100 py-3.5 text-sm font-semibold text-[#101B38]"
           >
             Plans & pricing
+          </Link>
+
+          <Link
+            href="/support"
+            onClick={closeMenus}
+            className="block border-b border-slate-100 py-3.5 text-sm font-semibold text-[#101B38]"
+          >
+            Support
+          </Link>
+
+          <Link
+            href="/contact"
+            onClick={closeMenus}
+            className="block border-b border-slate-100 py-3.5 text-sm font-semibold text-[#101B38]"
+          >
+            Contact us
           </Link>
 
           <Link

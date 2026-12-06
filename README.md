@@ -20,6 +20,35 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Website content and API integration
+
+The website's content services return typed local data when no API URL is
+configured. Set `NEXT_PUBLIC_API_BASE_URL` when the website content API is
+available to load the same response shapes from the backend. Requests are
+cached for five minutes and invalid or unsuccessful API responses are reported
+instead of silently replacing them with local content.
+
+The current public-content endpoints are:
+
+- `GET /api/site/home`
+- `GET /api/site/products`
+- `GET /api/site/features`
+- `GET /api/site/pricing`
+- `GET /api/site/download`
+- `GET /api/site/faqs`
+- `GET /api/site/support`
+- `GET /api/site/blog`
+- `GET /api/site/blog/:slug`
+- `GET /api/site/legal/:slug`
+- `GET /api/site/about`
+- `GET /api/site/how-it-works`
+- `POST /api/site/check-link`
+- `POST /api/contact`
+
+The response contracts are defined by the TypeScript types in
+`src/services`. Do not expose desktop licensing credentials or connect the
+website directly to the desktop licensing backend.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

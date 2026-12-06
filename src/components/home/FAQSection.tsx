@@ -1,47 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
-const faqs = [
-  {
-    question: "What is The Nexbit Wings AV?",
-    answer:
-      "Wings AV is The Nexbit's desktop security product. It is designed to provide antivirus protection, web protection, ransomware protection and additional security features for everyday users and businesses.",
-  },
-  {
-    question: "Does Wings AV offer a free trial?",
-    answer:
-      "Yes. The planned Wings AV offering includes a 10-day free trial. You can explore the product before deciding which protection plan is suitable for your needs.",
-  },
-  {
-    question: "What protection plans are available?",
-    answer:
-      "Wings AV offers three plan categories: Antivirus, Total Security and Business. Each plan is designed for different protection requirements and device needs.",
-  },
-  {
-    question: "What is the difference between Antivirus and Total Security?",
-    answer:
-      "The Antivirus plan focuses on essential device protection. Total Security is designed to include additional protection capabilities such as anti-scam features, privacy tools and support options.",
-  },
-  {
-    question: "Is there a plan for businesses?",
-    answer:
-      "Yes. The Business plan is intended for organisations that need protection across multiple PCs. Contact The Nexbit team to discuss your business requirements and licensing options.",
-  },
-  {
-    question: "Can I purchase Wings AV directly from this website?",
-    answer:
-      "This website provides product information and access to the download journey. Trial activation and licensing are handled through the desktop product workflow rather than a website checkout.",
-  },
-  {
-    question: "How can I get help with Wings AV?",
-    answer:
-      "For product and business enquiries, use the contact options available on The Nexbit website. Support contact details and service availability should be confirmed before publication.",
-  },
-];
+import type { HomeContent } from "@/services/home.service";
 
-export default function FAQSection() {
+export default function FAQSection({
+  content,
+}: {
+  content: HomeContent["faq"];
+}) {
   const [activeIndex, setActiveIndex] = useState<number | null>(0);
 
   return (
@@ -50,21 +19,21 @@ export default function FAQSection() {
         {/* Heading */}
         <div className="mb-10 text-center">
           <p className="mb-3 text-[11px] font-extrabold tracking-[1.5px] text-[#0757FF]">
-            GOT QUESTIONS?
+            {content.eyebrow}
           </p>
 
           <h2 className="text-[32px] font-extrabold leading-tight tracking-[-1.2px] text-[#0B1738] sm:text-[40px]">
-            Frequently asked questions
+            {content.title}
           </h2>
 
           <p className="mx-auto mt-3 max-w-[570px] text-[14px] leading-7 text-[#53627D] sm:text-[15px]">
-            Find answers to common questions about The Nexbit and Wings AV.
+            {content.description}
           </p>
         </div>
 
         {/* Accordion */}
         <div className="space-y-3">
-          {faqs.map((faq, index) => {
+          {content.items.map((faq, index) => {
             const isOpen = activeIndex === index;
 
             return (
@@ -116,15 +85,15 @@ export default function FAQSection() {
 
         {/* Contact link */}
         <div className="mt-8 text-center">
-          <p className="text-[13px] text-[#64718A]">Still have questions?</p>
+          <p className="text-[13px] text-[#64718A]">{content.contactPrompt}</p>
 
-          <a
-            href="/contact"
+          <Link
+            href={content.contactHref}
             className="mt-2 inline-flex items-center gap-2 text-[13px] font-bold text-[#0757FF] hover:underline"
           >
-            Contact The Nexbit team
+            {content.contactLabel}
             <span aria-hidden="true">→</span>
-          </a>
+          </Link>
         </div>
       </div>
     </section>

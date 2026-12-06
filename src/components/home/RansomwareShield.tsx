@@ -1,35 +1,32 @@
-
 import Link from "next/link";
 import { ArrowRight, Check, ShieldAlert } from "lucide-react";
 
-const protectedFolders = ["Documents", "Pictures", "Desktop"];
+import type { HomeContent } from "@/services/home.service";
 
-export default function RansomwareShield() {
+export default function RansomwareShield({
+  content,
+}: {
+  content: HomeContent["ransomwareShield"];
+}) {
   return (
     <section className="bg-white py-[65px] sm:py-[82px]">
       <div className="mx-auto grid max-w-[1136px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-[68px]">
         {/* Left content */}
         <div className="max-w-[510px]">
           <span className="text-[11px] font-extrabold tracking-[1.8px] text-[#075CFF]">
-            RANSOMWARE SHIELD
+            {content.eyebrow}
           </span>
 
           <h2 className="mt-4 text-[31px] font-extrabold leading-[1.13] tracking-[-1.1px] text-[#0B1735] sm:text-[36px]">
-            Your photos and documents stay yours
+            {content.title}
           </h2>
 
           <p className="mt-4 text-[15px] leading-[1.6] text-[#354463]">
-            Ransomware can lock files and demand payment. Explore the
-            ransomware protection feature area identified for Wings AV
-            and learn why protecting important files matters.
+            {content.description}
           </p>
 
           <ul className="mt-5 space-y-[11px]">
-            {[
-              "Understand the importance of protecting personal folders",
-              "Learn about ransomware and its impact on files",
-              "Explore the folder protection capability",
-            ].map((item) => (
+            {content.points.map((item) => (
               <li
                 key={item}
                 className="flex items-start gap-[10px] text-[13px] leading-[1.55] text-[#14203B]"
@@ -45,10 +42,10 @@ export default function RansomwareShield() {
           </ul>
 
           <Link
-            href="/features"
+            href={content.ctaHref}
             className="mt-5 inline-flex items-center gap-1 text-[14px] font-bold text-[#075CFF] underline underline-offset-2 hover:text-blue-800"
           >
-            Explore protection features
+            {content.ctaLabel}
             <ArrowRight size={15} />
           </Link>
         </div>
@@ -57,18 +54,16 @@ export default function RansomwareShield() {
         <div className="flex min-h-[265px] items-center justify-center rounded-[23px] bg-[#E5F7EF] p-5 sm:min-h-[295px] sm:p-8">
           <div className="w-full max-w-[510px] rounded-[14px] bg-white p-5 shadow-[0_12px_30px_rgba(20,70,48,0.08)] sm:p-[18px]">
             <h3 className="text-[14px] font-extrabold text-[#101B38]">
-              Protected folders
+              {content.panelTitle}
             </h3>
 
             <div className="mt-4 space-y-[13px]">
-              {protectedFolders.map((folder) => (
+              {content.protectedFolders.map((folder) => (
                 <div
                   key={folder}
                   className="flex items-center justify-between gap-3"
                 >
-                  <span className="text-[13px] text-[#17233D]">
-                    {folder}
-                  </span>
+                  <span className="text-[13px] text-[#17233D]">{folder}</span>
 
                   <span className="text-[12px] font-extrabold text-[#008D58]">
                     Guarded
@@ -85,9 +80,9 @@ export default function RansomwareShield() {
 
               <p className="text-[11px] leading-[1.55] text-[#394766]">
                 <strong className="font-extrabold text-[#17233D]">
-                  Illustrative alert:
+                  {content.alertLabel}
                 </strong>{" "}
-                An unfamiliar application attempted to modify protected files.
+                {content.alertText}
               </p>
             </div>
           </div>

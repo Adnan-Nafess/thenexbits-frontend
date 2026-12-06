@@ -6,22 +6,25 @@ import Footer from "@/components/layout/Footer";
 import FeaturesHero from "@/components/features/FeaturesHero";
 import FeaturesGrid from "@/components/features/FeaturesGrid";
 import FeaturesClosing from "@/components/features/FeaturesClosing";
+import { getFeaturesContent } from "@/services/features.service";
 
 export const metadata: Metadata = {
   title: "Features | The Nexbit",
   description:
-    "Explore digital security topics including antivirus scanning, web protection, scam awareness, privacy and device performance with The Nexbit.",
+    "Explore The Nexbit antivirus modules: real-time malware guard, ransomware vault, phishing web shield, remote-scam blocker, and PC tune-up tools.",
 };
 
-export default function FeaturesPage() {
+export default async function FeaturesPage() {
+  const content = await getFeaturesContent();
+
   return (
     <>
       <Header />
 
       <main id="main-content" className="overflow-hidden bg-white">
-        <FeaturesHero />
-        <FeaturesGrid />
-        <FeaturesClosing />
+        <FeaturesHero content={content.hero} />
+        <FeaturesGrid groups={content.groups} />
+        <FeaturesClosing content={content.closing} />
       </main>
 
       <Footer />

@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 
-export default function PricingHero() {
+import type { PricingContent } from "@/services/pricing.service";
+
+type Props = {
+  content: PricingContent["hero"];
+};
+
+export default function PricingHero({ content }: Props) {
   return (
     <section className="relative overflow-hidden bg-[#f3f8ff]">
       <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-blue-200/30 blur-3xl" />
@@ -11,40 +17,36 @@ export default function PricingHero() {
         <div>
           <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700">
             <ShieldCheck size={16} />
-            Flexible protection options
+            {content.badge}
           </span>
 
           <h1 className="max-w-xl text-4xl font-bold leading-tight tracking-tight text-slate-950 md:text-5xl lg:text-6xl">
-            Find the right protection for your{" "}
-            <span className="text-blue-600">digital life.</span>
+            {content.titlePrefix}{" "}
+            <span className="text-blue-600">{content.titleHighlight}</span>
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 md:text-lg">
-            Explore The Nexbit trial and upcoming subscription options. Start by
-            discovering the product, understanding the available options, and
-            choosing the protection that fits your needs.
+            {content.description}
           </p>
 
           <div className="mt-9 flex flex-wrap gap-4">
             <Link
-              href="/download"
+              href={content.primaryCta.href}
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
             >
-              Explore Free Trial
+              {content.primaryCta.label}
               <ArrowRight size={18} />
             </Link>
 
             <Link
-              href="/contact"
+              href={content.secondaryCta.href}
               className="rounded-xl border border-slate-300 bg-white px-6 py-3.5 font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-700"
             >
-              Plan Enquiries
+              {content.secondaryCta.label}
             </Link>
           </div>
 
-          <p className="mt-5 text-sm text-slate-500">
-            A 10-day free trial is part of the current product plan.
-          </p>
+          <p className="mt-5 text-sm text-slate-500">{content.trialNote}</p>
         </div>
 
         <div className="relative mx-auto w-full max-w-lg">
@@ -52,10 +54,10 @@ export default function PricingHero() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-semibold text-slate-500">
-                  THE NEXBIT
+                  {content.cardEyebrow}
                 </p>
                 <h2 className="mt-2 text-2xl font-bold text-slate-900">
-                  Protection starts here
+                  {content.cardTitle}
                 </h2>
               </div>
 
@@ -65,19 +67,17 @@ export default function PricingHero() {
             </div>
 
             <div className="my-8 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 p-7 text-white">
-              <p className="text-sm font-medium text-blue-100">FREE TRIAL</p>
-              <p className="mt-3 text-5xl font-bold">10 Days</p>
+              <p className="text-sm font-medium text-blue-100">
+                {content.trialBadge}
+              </p>
+              <p className="mt-3 text-5xl font-bold">{content.trialDuration}</p>
               <p className="mt-3 text-sm leading-6 text-blue-100">
-                Explore The Nexbit during the available trial period.
+                {content.trialSummary}
               </p>
             </div>
 
             <div className="space-y-4">
-              {[
-                "Explore the desktop product",
-                "Review available protection options",
-                "Understand the trial process",
-              ].map((item) => (
+              {content.trialBullets.map((item) => (
                 <div key={item} className="flex items-center gap-3">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-50 text-sm font-bold text-green-600">
                     ✓
@@ -88,8 +88,7 @@ export default function PricingHero() {
             </div>
 
             <p className="mt-7 border-t border-slate-100 pt-5 text-xs leading-5 text-slate-400">
-              Trial availability and activation are subject to the final desktop
-              application workflow.
+              {content.cardFootnote}
             </p>
           </div>
 

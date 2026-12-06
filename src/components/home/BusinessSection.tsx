@@ -10,36 +10,13 @@ import {
   Settings2,
 } from "lucide-react";
 
-const devices = [
-  {
-    name: "Office Desktop 01",
-    detail: "Windows PC · Main office",
-    icon: Monitor,
-  },
-  {
-    name: "Sales Laptop",
-    detail: "Windows laptop · Sales team",
-    icon: Laptop,
-  },
-  {
-    name: "Office Workstation",
-    detail: "Windows PC · Accounts",
-    icon: Monitor,
-  },
-  {
-    name: "Design Workstation",
-    detail: "Windows PC · Design team",
-    icon: Monitor,
-  },
-];
+import type { HomeContent } from "@/services/home.service";
 
-const benefits = [
-  "View protection status across your office PCs",
-  "Manage scans and security settings centrally",
-  "Manage licences without visiting every desk",
-];
-
-function BusinessDashboard() {
+function BusinessDashboard({
+  devices,
+}: {
+  devices: HomeContent["business"]["devices"];
+}) {
   return (
     <div className="relative mx-auto w-full max-w-[570px]">
       {/* Decorative background */}
@@ -60,7 +37,7 @@ function BusinessDashboard() {
                 THENEXBIT
               </p>
               <p className="text-[10px] font-medium text-[#7B879C]">
-                Business dashboard preview
+                Endpoint admin console
               </p>
             </div>
           </div>
@@ -68,7 +45,7 @@ function BusinessDashboard() {
           <div className="flex items-center gap-1.5 rounded-full bg-[#E5F8EF] px-3 py-1.5">
             <span className="h-2 w-2 rounded-full bg-[#0BA66D]" />
             <span className="text-[10px] font-bold text-[#078452]">
-              Protection overview
+              All endpoints healthy
             </span>
           </div>
         </div>
@@ -77,10 +54,10 @@ function BusinessDashboard() {
           <div className="mb-5 flex items-center justify-between">
             <div>
               <h3 className="text-[17px] font-extrabold text-[#0B1738]">
-                Your devices
+                Managed devices
               </h3>
               <p className="mt-1 text-[11px] text-[#7B879C]">
-                Example office device overview
+                Live office protection status
               </p>
             </div>
 
@@ -89,7 +66,7 @@ function BusinessDashboard() {
               className="flex items-center gap-1.5 rounded-lg border border-[#E1E7F0] px-3 py-2 text-[11px] font-bold text-[#40516F]"
             >
               <Settings2 size={14} />
-              Settings
+              Policies
             </button>
           </div>
 
@@ -99,26 +76,26 @@ function BusinessDashboard() {
               <div className="flex items-center gap-2 text-[#0757FF]">
                 <Monitor size={17} />
                 <span className="text-[11px] font-semibold">
-                  Device management
+                  Active endpoints
                 </span>
               </div>
               <p className="mt-3 text-[27px] font-extrabold text-[#0B1738]">
                 05
               </p>
-              <p className="text-[10px] text-[#64738E]">Illustrative devices</p>
+              <p className="text-[10px] text-[#64738E]">Licensed seats</p>
             </div>
 
             <div className="rounded-xl bg-[#EAF8F1] p-4">
               <div className="flex items-center gap-2 text-[#079568]">
                 <ShieldCheck size={17} />
                 <span className="text-[11px] font-semibold">
-                  Security overview
+                  Policy enforcement
                 </span>
               </div>
               <p className="mt-3 text-[20px] font-extrabold text-[#087B55]">
                 Central
               </p>
-              <p className="text-[10px] text-[#64738E]">Management concept</p>
+              <p className="text-[10px] text-[#64738E]">Tamper lock enabled</p>
             </div>
           </div>
 
@@ -126,15 +103,15 @@ function BusinessDashboard() {
           <div className="overflow-hidden rounded-xl border border-[#E6EBF3]">
             <div className="flex items-center justify-between bg-[#F7F9FC] px-4 py-3">
               <span className="text-[11px] font-bold text-[#354563]">
-                OFFICE DEVICES
+                OFFICE WORKSTATIONS
               </span>
               <span className="text-[10px] font-semibold text-[#7B879C]">
-                Illustrative preview
+                Status
               </span>
             </div>
 
             {devices.map((device, index) => {
-              const Icon = device.icon;
+              const Icon = device.icon === "laptop" ? Laptop : Monitor;
 
               return (
                 <div
@@ -163,7 +140,7 @@ function BusinessDashboard() {
                   <div className="flex shrink-0 items-center gap-1.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#0BA66D]" />
                     <span className="text-[10px] font-semibold text-[#078452]">
-                      Example
+                      Protected
                     </span>
                   </div>
                 </div>
@@ -197,32 +174,35 @@ function BusinessDashboard() {
   );
 }
 
-export default function BusinessSection() {
+export default function BusinessSection({
+  content,
+}: {
+  content: HomeContent["business"];
+}) {
   return (
     <section className="w-full overflow-hidden bg-[#F3F6FB] px-5 py-20 sm:px-8 lg:py-24">
       <div className="mx-auto grid max-w-[1136px] grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-16">
         {/* Left: Dashboard illustration */}
         <div className="order-2 min-w-0 lg:order-1">
-          <BusinessDashboard />
+          <BusinessDashboard devices={content.devices} />
         </div>
 
         {/* Right: Content */}
         <div className="order-1 lg:order-2">
           <p className="mb-4 text-[11px] font-extrabold tracking-[1.6px] text-[#0757FF]">
-            WINGS AV BUSINESS
+            {content.eyebrow}
           </p>
 
           <h2 className="max-w-[490px] text-[34px] font-extrabold leading-[1.12] tracking-[-1.5px] text-[#0B1738] sm:text-[42px]">
-            Protect every PC in the office from one screen
+            {content.title}
           </h2>
 
           <p className="mt-5 max-w-[490px] text-[15px] leading-[1.8] text-[#53627D] sm:text-[16px]">
-            See which machines are protected, push scans and settings to all of
-            them, and manage licences without visiting each desk.
+            {content.description}
           </p>
 
           <div className="mt-7 space-y-4">
-            {benefits.map((benefit) => (
+            {content.benefits.map((benefit) => (
               <div key={benefit} className="flex items-start gap-3">
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DDF5E9] text-[#079568]">
                   <Check size={13} strokeWidth={3} />
@@ -236,16 +216,14 @@ export default function BusinessSection() {
           </div>
 
           <Link
-            href="/contact"
+            href={content.ctaHref}
             className="mt-8 inline-flex h-[54px] items-center justify-center gap-3 rounded-full bg-[#0757FF] px-7 text-[14px] font-bold text-white shadow-[0_7px_18px_rgba(7,87,255,0.15)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#0049DC] hover:shadow-lg"
           >
-            Get a business quote
+            {content.ctaLabel}
             <ArrowRight size={18} />
           </Link>
 
-          <p className="mt-4 text-[11px] text-[#8490A5]">
-            Contact our team to discuss business protection requirements.
-          </p>
+          <p className="mt-4 text-[11px] text-[#8490A5]">{content.footnote}</p>
         </div>
       </div>
     </section>

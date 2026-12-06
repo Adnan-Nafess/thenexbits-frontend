@@ -15,28 +15,31 @@ import GuidesSection from "@/components/home/GuidesSection";
 import FAQSection from "@/components/home/FAQSection";
 import BottomCTA from "@/components/home/BottomCTA";
 import Footer from "@/components/layout/Footer";
+import { getHomeContent } from "@/services/home.service";
 
-export default function Home() {
+export default async function Home() {
+  const content = await getHomeContent();
+
   return (
     <>
       <Header />
 
       <main id="main-content">
-        <Hero />
-        <TrustBadges />
-        <FeatureOverview />
-        <ScamProtection />
-        <AntivirusProtection />
-        <RansomwareShield />
-        <PerformancePrivacy />
-        <Certifications />
-        <PricingSection />
-        <LinkChecker />
-        <SocialProofSection />
-        <BusinessSection />
-        <GuidesSection />
-        <FAQSection />
-        <BottomCTA />
+        <Hero content={content.hero} />
+        <TrustBadges badges={content.trustBadges} />
+        <FeatureOverview content={content.featureOverview} />
+        <ScamProtection content={content.scamProtection} />
+        <AntivirusProtection content={content.antivirusProtection} />
+        <RansomwareShield content={content.ransomwareShield} />
+        <PerformancePrivacy content={content.performancePrivacy} />
+        <Certifications content={content.certifications} />
+        <PricingSection content={content.pricing} />
+        <LinkChecker content={content.linkChecker} />
+        <SocialProofSection content={content.socialProof} />
+        <BusinessSection content={content.business} />
+        <GuidesSection content={content.guides} />
+        <FAQSection content={content.faq} />
+        <BottomCTA content={content.bottomCta} />
         <Footer />
       </main>
     </>
