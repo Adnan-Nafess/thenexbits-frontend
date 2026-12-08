@@ -1,4 +1,18 @@
-import { getContentFromApi, isRecord, isStringArray } from "./contentApi";
+import { cacheLife } from "next/cache";
+import { fetchBackendPublic, isRecord, isStringArray } from "./contentApi";
+import {
+  extractIncludedFeatures,
+  formatCurrencyPrice,
+  getPlanVisuals,
+  mapHeroHeadlineLines,
+  mapSettingBullets,
+  mapStandardItem,
+  mapStatsMetadata,
+  resolvePlanCtaHref,
+  resolveSafeHref,
+  type BackendFeature,
+  type BackendHomePayload,
+} from "./backendMappers";
 
 export type HomeHeroContent = {
   eyebrow: string;
@@ -778,6 +792,213 @@ const localHomeContent: HomeContent = {
   },
 };
 
-export function getHomeContent(): Promise<HomeContent> {
-  return getContentFromApi("/api/site/home", localHomeContent, isHomeContent);
+const LAYER_ICON_MAP: Record<
+  string,
+  { icon: FeatureOverviewItem["icon"]; color: string }
+> = {
+  "shield-check": { icon: "shield", color: "#075BFF" },
+  globe: { icon: "globe", color: "#075BFF" },
+  lock: { icon: "lock", color: "#00A96B" },
+  smartphone: { icon: "phone", color: "#F04416" },
+  eye: { icon: "eye", color: "#7547FF" },
+  zap: { icon: "zap", color: "#7547FF" },
+};
+
+const CAPABILITY_ICON_MAP: Record<
+  string,
+  {
+    icon: "scan" | "globe" | "usb";
+    iconBg: string;
+    iconColor: string;
+    defaultTag: string;
+  }
+> = {
+  scan: {
+    icon: "scan",
+    iconBg: "bg-[#E4EDFF]",
+    iconColor: "text-[#075CFF]",
+    defaultTag: "ANTIVIRUS",
+  },
+  globe: {
+    icon: "globe",
+    iconBg: "bg-[#E1F7EE]",
+    iconColor: "text-[#079568]",
+    defaultTag: "WEB PROTECTION",
+  },
+  usb: {
+    icon: "usb",
+    iconBg: "bg-[#FFF0E3]",
+    iconColor: "text-[#E77A25]",
+    defaultTag: "DEVICE PROTECTION",
+  },
+};
+
+function mergeHomeContent(backend: BackendHomePayload): HomeContent {
+  const { settings, plans, features, standards, faqs } = backend;
+  const heroSetting = settings.hero_section;
+  const scamSetting = settings.scam_callout;
+  const statsSetting = settings.highlights_stats;
+
+  const mappedLayers: FeatureOverviewItem[] =
+    features.layers.length > 0
+      ? features.layers.map((layer: BackendFeature) => {
+          const visual = LAYER_ICON_MAP[layer.iconName ?? ""] ?? {
+            icon: "shield" as const,
+            color: "#075BFF",
+          };
+          return {
+            name: layer.title,
+            icon: visual.icon,
+            color: visual.color,
+          };
+        })
+      : localHomeContent.featureOverview.items;
+
+  const mappedCapabilities =
+    features.capabilities.length > 0
+      ? features.capabilities.map((cap: BackendFeature, idx: number) => {
+          const fallbackIcons: ("scan" | "globe" | "usb")[] = [
+            "scan",
+            "globe",
+            "usb",
+          ];
+          const iconKey = cap.iconName ?? fallbackIcons[idx % fallbackIcons.length];
+          const visual =
+            CAPABILITY_ICON_MAP[iconKey] ?? CAPABILITY_ICON_MAP.scan;
+          return {
+            icon: visual.icon,
+            title: cap.title,
+            description: cap.description,
+            tag: cap.eyebrow || visual.defaultTag,
+            iconBg: visual.iconBg,
+            iconColor: visual.iconColor,
+          };
+        })
+      : localHomeContent.socialProof.features;
+
+  const mappedPlans: HomePlanItem[] =
+    plans.length > 0
+      ? plans.map((plan) => {
+          const visual = getPlanVisuals(plan);
+          const { price } = formatCurrencyPrice(
+            plan.priceAmount,
+            plan.currency,
+            plan.pricingLabel,
+          );
+          return {
+            name: plan.name,
+            subtitle: plan.tagline,
+            devices: plan.deviceLimitLabel,
+            duration: plan.billingPeriodLabel.toLowerCase(),
+            price,
+            priceDescription: plan.pricingSubLabel ?? plan.pricingLabel,
+            icon: visual.icon,
+            popular: plan.isFeatured,
+            color: visual.color,
+            sideColor: visual.sideColor,
+            ctaLabel: plan.ctaLabel,
+            ctaHref: resolvePlanCtaHref(plan),
+            features: extractIncludedFeatures(plan),
+          };
+        })
+      : localHomeContent.pricing.plans;
+
+  const standardGroups = [
+    {
+      title: "Independent testing benchmarks",
+      items: standards.TESTING_ORG.map(mapStandardItem),
+    },
+    {
+      title: "Ecosystem & testing standards",
+      items: standards.INDUSTRY_PROGRAMME.map(mapStandardItem),
+    },
+    {
+      title: "Privacy & cloud compliance",
+      items: standards.SECURITY_STANDARD.map(mapStandardItem),
+    },
+  ].filter((group) => group.items.length > 0);
+
+  return {
+    ...localHomeContent,
+    hero: {
+      ...localHomeContent.hero,
+      eyebrow: heroSetting?.subtitle || localHomeContent.hero.eyebrow,
+      headlineLines: mapHeroHeadlineLines(
+        heroSetting,
+        localHomeContent.hero.headlineLines,
+      ),
+      description:
+        heroSetting?.description || localHomeContent.hero.description,
+    },
+    featureOverview: {
+      ...localHomeContent.featureOverview,
+      items: mappedLayers,
+    },
+    scamProtection: {
+      ...localHomeContent.scamProtection,
+      eyebrow: scamSetting?.subtitle || localHomeContent.scamProtection.eyebrow,
+      description:
+        scamSetting?.description || localHomeContent.scamProtection.description,
+      points: mapSettingBullets(
+        scamSetting,
+        localHomeContent.scamProtection.points,
+      ),
+      ctaLabel:
+        scamSetting?.ctaLabel || localHomeContent.scamProtection.ctaLabel,
+      ctaHref: resolveSafeHref(
+        scamSetting?.ctaUrl,
+        localHomeContent.scamProtection.ctaHref,
+      ),
+    },
+    certifications: {
+      ...localHomeContent.certifications,
+      groups:
+        standardGroups.length > 0
+          ? standardGroups
+          : localHomeContent.certifications.groups,
+    },
+    pricing: {
+      ...localHomeContent.pricing,
+      plans: mappedPlans,
+    },
+    socialProof: {
+      ...localHomeContent.socialProof,
+      eyebrow: statsSetting?.subtitle || localHomeContent.socialProof.eyebrow,
+      title: statsSetting?.title || localHomeContent.socialProof.title,
+      description:
+        statsSetting?.description || localHomeContent.socialProof.description,
+      statistics: mapStatsMetadata(
+        statsSetting,
+        localHomeContent.socialProof.statistics,
+      ),
+      features: mappedCapabilities,
+    },
+    faq: {
+      ...localHomeContent.faq,
+      items:
+        faqs.length > 0
+          ? faqs.map((item) => ({
+              question: item.question,
+              answer: item.answer,
+            }))
+          : localHomeContent.faq.items,
+    },
+  };
+}
+
+export async function getHomeContent(): Promise<HomeContent> {
+  "use cache";
+  cacheLife("minutes");
+
+  const backend = await fetchBackendPublic<BackendHomePayload>("/home");
+  if (!backend || !isRecord(backend)) {
+    return localHomeContent;
+  }
+
+  const merged = mergeHomeContent(backend);
+  if (!isHomeContent(merged)) {
+    throw new Error("The website content response from /api/v1/public/home is invalid.");
+  }
+
+  return merged;
 }

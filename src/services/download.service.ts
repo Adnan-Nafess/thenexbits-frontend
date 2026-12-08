@@ -1,4 +1,11 @@
-import { getContentFromApi, isRecord, isStringArray } from "./contentApi";
+import { cacheLife } from "next/cache";
+import {
+  fetchBackendPublic,
+  getApiBaseUrl,
+  isRecord,
+  isStringArray,
+} from "./contentApi";
+import type { BackendRelease } from "./backendMappers";
 
 export type DesktopRelease = {
   version: string;
@@ -152,10 +159,70 @@ function isDownloadContent(value: unknown): value is DownloadContent {
   );
 }
 
-export function getDownloadContent(): Promise<DownloadContent> {
-  return getContentFromApi(
-    "/api/site/download",
-    localDownloadContent,
-    isDownloadContent,
+function formatReleaseDate(isoDate: string): string {
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) {
+    return "Latest release";
+  }
+  return parsed.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function mapBackendRelease(release: BackendRelease): DesktopRelease {
+  const urlPath = release.downloadUrl.split("?")[0];
+  const fileName = urlPath.split("/").pop() || "TheNexbit-Setup-x64.exe";
+  const osLabel =
+    release.platform === "MACOS"
+      ? "macOS 13+"
+      : release.platform === "LINUX"
+        ? "Linux (64-bit)"
+        : "Windows 11 / Windows 10 (64-bit)";
+
+  return {
+    version: release.version,
+    releaseDate: formatReleaseDate(release.updatedAt),
+    fileName,
+    fileSize: release.fileSizeLabel || "84.6 MB",
+    operatingSystem: osLabel,
+    minimumRequirements: localDownloadContent.release?.minimumRequirements ?? [],
+    downloadUrl: release.downloadUrl,
+    sha256:
+      release.sha256Checksum ??
+      localDownloadContent.release?.sha256 ??
+      "",
+  };
+}
+
+export async function getDownloadContent(): Promise<DownloadContent> {
+  "use cache";
+  cacheLife("minutes");
+
+  if (!getApiBaseUrl()) {
+    return localDownloadContent;
+  }
+
+  const backendRelease = await fetchBackendPublic<BackendRelease>(
+    "/releases/latest?platform=WINDOWS",
+    { allow404: true },
   );
+
+  const merged: DownloadContent = {
+    ...localDownloadContent,
+    release: backendRelease ? mapBackendRelease(backendRelease) : null,
+  };
+
+  if (!isDownloadContent(merged)) {
+    // Preserve release null if checksum isn't a 64-hex string or URL is non-HTTPS in dev
+    if (backendRelease) {
+      return {
+        ...localDownloadContent,
+        release: mapBackendRelease(backendRelease),
+      };
+    }
+    throw new Error("The download content response from /api/v1/public/releases/latest is invalid.");
+  }
+
+  return merged;
 }

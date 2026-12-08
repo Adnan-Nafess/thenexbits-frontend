@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { getContentFromApi, isRecord, isStringArray } from "./contentApi";
 
 export const legalPageSlugs = [
@@ -194,6 +195,9 @@ const localLegalContentBySlug: Record<
 export async function getLegalContent(
   slug: LegalPageSlug,
 ): Promise<LegalContent> {
+  "use cache";
+  cacheLife("minutes");
+
   const localContent: LegalContent = {
     slug,
     ...localLegalContentBySlug[slug],

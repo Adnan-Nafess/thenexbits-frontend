@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import {
   getContentFromApi,
   getOptionalContentFromApi,
@@ -143,11 +144,17 @@ const localBlogPosts: BlogPost[] = [
   },
 ];
 
-export function getBlogPosts(): Promise<BlogPost[]> {
+export async function getBlogPosts(): Promise<BlogPost[]> {
+  "use cache";
+  cacheLife("minutes");
+
   return getContentFromApi("/api/site/blog", localBlogPosts, isBlogPostList);
 }
 
 export async function getBlogPost(slug: string): Promise<BlogPost | null> {
+  "use cache";
+  cacheLife("minutes");
+
   const localPost = localBlogPosts.find((post) => post.slug === slug) ?? null;
   const post = await getOptionalContentFromApi(
     `/api/site/blog/${encodeURIComponent(slug)}`,

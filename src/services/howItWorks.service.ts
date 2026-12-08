@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { getContentFromApi, isRecord, isStringArray } from "./contentApi";
 
 export type ProcessStep = {
@@ -69,6 +70,9 @@ function isHowItWorksContent(value: unknown): value is HowItWorksContent {
 }
 
 export async function getHowItWorksContent(): Promise<HowItWorksContent> {
+  "use cache";
+  cacheLife("minutes");
+
   const localContent: HowItWorksContent = {
     hero: {
       eyebrow: "HOW IT WORKS",

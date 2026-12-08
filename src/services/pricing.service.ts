@@ -1,4 +1,12 @@
-import { getContentFromApi, isRecord, isStringArray } from "./contentApi";
+import { cacheLife } from "next/cache";
+import { fetchBackendPublic, isRecord, isStringArray } from "./contentApi";
+import {
+  extractIncludedFeatures,
+  formatCurrencyPrice,
+  resolvePlanCtaHref,
+  type BackendFaq,
+  type BackendPlan,
+} from "./backendMappers";
 
 export type PricingPlanTier = {
   id: string;
@@ -321,10 +329,64 @@ const localPricingContent: PricingContent = {
   },
 };
 
-export function getPricingContent(): Promise<PricingContent> {
-  return getContentFromApi(
-    "/api/site/pricing",
-    localPricingContent,
-    isPricingContent,
-  );
+export async function getPricingContent(): Promise<PricingContent> {
+  "use cache";
+  cacheLife("minutes");
+
+  const [plans, faqs] = await Promise.all([
+    fetchBackendPublic<BackendPlan[]>("/plans"),
+    fetchBackendPublic<BackendFaq[]>("/faqs?category=plans"),
+  ]);
+
+  if (!plans && !faqs) {
+    return localPricingContent;
+  }
+
+  const tiers: PricingPlanTier[] =
+    Array.isArray(plans) && plans.length > 0
+      ? plans.map((plan) => {
+          const { price, period } = formatCurrencyPrice(
+            plan.priceAmount,
+            plan.currency,
+            plan.pricingLabel,
+          );
+          return {
+            id: plan.slug,
+            name: plan.name,
+            tagline: plan.tagline,
+            badge: plan.badgeText ?? undefined,
+            price,
+            period,
+            monthlyEquivalent: plan.pricingSubLabel ?? plan.pricingLabel,
+            deviceLimit: plan.deviceLimitLabel,
+            ctaLabel: plan.ctaLabel,
+            ctaHref: resolvePlanCtaHref(plan),
+            highlighted: plan.isFeatured,
+            features: extractIncludedFeatures(plan),
+          };
+        })
+      : localPricingContent.plansSection.tiers;
+
+  const faqItems =
+    Array.isArray(faqs) && faqs.length > 0
+      ? faqs.map((item) => ({ question: item.question, answer: item.answer }))
+      : localPricingContent.faqs.items;
+
+  const merged: PricingContent = {
+    ...localPricingContent,
+    plansSection: {
+      ...localPricingContent.plansSection,
+      tiers,
+    },
+    faqs: {
+      ...localPricingContent.faqs,
+      items: faqItems,
+    },
+  };
+
+  if (!isPricingContent(merged)) {
+    throw new Error("The pricing content response from the backend is invalid.");
+  }
+
+  return merged;
 }

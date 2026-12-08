@@ -1,4 +1,6 @@
-import { getContentFromApi, isRecord, isStringArray } from "./contentApi";
+import { cacheLife } from "next/cache";
+import { fetchBackendPublic, isRecord, isStringArray } from "./contentApi";
+import type { BackendFeature } from "./backendMappers";
 
 export type FeatureIconKey =
   | "scan"
@@ -206,10 +208,61 @@ const localFeaturesContent: FeaturesContent = {
   },
 };
 
-export function getFeaturesContent(): Promise<FeaturesContent> {
-  return getContentFromApi(
-    "/api/site/features",
-    localFeaturesContent,
-    isFeaturesContent,
+const FEATURE_ICON_MAP: Record<string, FeatureIconKey> = {
+  scan: "scan",
+  "shield-check": "shield",
+  shield: "shield",
+  bug: "bug",
+  usb: "usb",
+  globe: "globe",
+  smartphone: "alert",
+  alert: "alert",
+  lock: "lock",
+  eye: "lock",
+  zap: "gauge",
+  gauge: "gauge",
+  brush: "brush",
+  drive: "drive",
+};
+
+export async function getFeaturesContent(): Promise<FeaturesContent> {
+  "use cache";
+  cacheLife("minutes");
+
+  const features = await fetchBackendPublic<BackendFeature[]>("/features");
+  if (!features) {
+    return localFeaturesContent;
+  }
+
+  // Merge live backend features with structured groups when additional CMS modules exist.
+  const backendModules = features.filter(
+    (item) => item.category !== "LAYER" && item.category !== "CAPABILITY",
   );
+
+  if (backendModules.length === 0) {
+    return localFeaturesContent;
+  }
+
+  const mappedExtraGroup = {
+    id: "platform-modules",
+    eyebrow: "CMS MODULES",
+    title: "Additional protection modules",
+    description: "Configured dynamically from The Nexbit security platform.",
+    features: backendModules.map((item) => ({
+      icon: FEATURE_ICON_MAP[item.iconName ?? ""] ?? "shield",
+      title: item.title,
+      description: item.description,
+    })),
+  };
+
+  const merged: FeaturesContent = {
+    ...localFeaturesContent,
+    groups: [...localFeaturesContent.groups, mappedExtraGroup],
+  };
+
+  if (!isFeaturesContent(merged)) {
+    throw new Error("The features content response from /api/v1/public/features is invalid.");
+  }
+
+  return merged;
 }

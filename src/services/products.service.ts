@@ -1,4 +1,6 @@
-import { getContentFromApi, isRecord, isStringArray } from "./contentApi";
+import { cacheLife } from "next/cache";
+import { fetchBackendPublic, isRecord, isStringArray } from "./contentApi";
+import type { BackendFeature } from "./backendMappers";
 
 export type ProductsContent = {
   hero: {
@@ -194,10 +196,49 @@ const localProductsContent: ProductsContent = {
   },
 };
 
-export function getProductsContent(): Promise<ProductsContent> {
-  return getContentFromApi(
-    "/api/site/products",
-    localProductsContent,
-    isProductsContent,
-  );
+const PRODUCT_ICON_MAP: Record<
+  string,
+  ProductsContent["securityAreas"]["items"][number]["icon"]
+> = {
+  scan: "scan",
+  "shield-check": "shield",
+  shield: "shield",
+  globe: "globe",
+  smartphone: "alert",
+  alert: "alert",
+  lock: "lock",
+  eye: "lock",
+  zap: "gauge",
+  gauge: "gauge",
+};
+
+export async function getProductsContent(): Promise<ProductsContent> {
+  "use cache";
+  cacheLife("minutes");
+
+  const features = await fetchBackendPublic<BackendFeature[]>("/features?category=LAYER");
+  if (!features || features.length === 0) {
+    return localProductsContent;
+  }
+
+  const mappedItems = features.map((item, index) => ({
+    number: String(index + 1).padStart(2, "0"),
+    icon: PRODUCT_ICON_MAP[item.iconName ?? ""] ?? "shield",
+    title: item.title,
+    description: item.description,
+  }));
+
+  const merged: ProductsContent = {
+    ...localProductsContent,
+    securityAreas: {
+      ...localProductsContent.securityAreas,
+      items: mappedItems,
+    },
+  };
+
+  if (!isProductsContent(merged)) {
+    throw new Error("The products content response from /api/v1/public/features is invalid.");
+  }
+
+  return merged;
 }

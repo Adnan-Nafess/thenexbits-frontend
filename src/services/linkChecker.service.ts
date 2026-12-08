@@ -1,12 +1,9 @@
-import { isRecord } from "./contentApi";
+import { getApiBaseUrl, isRecord, postBackendPublic } from "./contentApi";
 
 export type LinkCheckResult = {
   status: "safe" | "suspicious" | "info";
   message: string;
 };
-
-// Future API endpoint:
-// POST {NEXT_PUBLIC_API_BASE_URL}/api/site/check-link
 
 export async function checkUrlSafety(rawUrl: string): Promise<LinkCheckResult> {
   const normalized = rawUrl.trim();
@@ -31,48 +28,28 @@ export async function checkUrlSafety(rawUrl: string): Promise<LinkCheckResult> {
     };
   }
 
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-
-  if (apiBaseUrl) {
-    const response = await fetch(
-      `${apiBaseUrl.replace(/\/+$/, "")}/api/site/check-link`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({ url: parsed.toString() }),
-      },
-    );
-
-    const payload: unknown = await response.json().catch(() => null);
-
-    if (!response.ok) {
-      const errorMessage =
-        isRecord(payload) && typeof payload.message === "string"
-          ? payload.message
-          : "Unable to complete the security lookup right now. Please try again.";
-      throw new Error(errorMessage);
-    }
+  if (getApiBaseUrl()) {
+    const { data } = await postBackendPublic<unknown>("/check-link", {
+      url: parsed.toString(),
+    });
 
     if (
-      isRecord(payload) &&
-      (payload.status === "safe" ||
-        payload.status === "suspicious" ||
-        payload.status === "info") &&
-      typeof payload.message === "string"
+      isRecord(data) &&
+      (data.status === "safe" ||
+        data.status === "suspicious" ||
+        data.status === "info") &&
+      typeof data.message === "string"
     ) {
       return {
-        status: payload.status,
-        message: payload.message,
+        status: data.status,
+        message: data.message,
       };
     }
 
     throw new Error("Received an unexpected response from the link scanner.");
   }
 
-  // Local syntax & heuristic pre-check when the live threat API is not yet wired.
+  // Local syntax & heuristic pre-check when the live threat API is not configured.
   if (parsed.protocol === "http:") {
     return {
       status: "suspicious",

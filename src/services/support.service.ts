@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { getContentFromApi, isRecord } from "./contentApi";
 
 export type SupportTopic = {
@@ -68,7 +69,10 @@ function isSupportContent(value: unknown): value is SupportContent {
   );
 }
 
-export function getSupportContent(): Promise<SupportContent> {
+export async function getSupportContent(): Promise<SupportContent> {
+  "use cache";
+  cacheLife("minutes");
+
   return getContentFromApi(
     "/api/site/support",
     localSupportContent,

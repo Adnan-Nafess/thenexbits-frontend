@@ -1,4 +1,6 @@
-import { getContentFromApi, isRecord } from "./contentApi";
+import { cacheLife } from "next/cache";
+import { fetchBackendPublic, isRecord } from "./contentApi";
+import type { BackendFaq } from "./backendMappers";
 
 export type FaqItem = {
   id: string;
@@ -81,6 +83,30 @@ function isFaqContent(value: unknown): value is FaqContent {
   );
 }
 
-export function getFaqContent(): Promise<FaqContent> {
-  return getContentFromApi("/api/site/faqs", localFaqContent, isFaqContent);
+export async function getFaqContent(): Promise<FaqContent> {
+  "use cache";
+  cacheLife("minutes");
+
+  const faqs = await fetchBackendPublic<BackendFaq[]>("/faqs");
+  if (!faqs) {
+    return localFaqContent;
+  }
+
+  const merged: FaqContent = {
+    ...localFaqContent,
+    items:
+      faqs.length > 0
+        ? faqs.map((item) => ({
+            id: item.id,
+            question: item.question,
+            answer: item.answer,
+          }))
+        : localFaqContent.items,
+  };
+
+  if (!isFaqContent(merged)) {
+    throw new Error("The FAQ content response from /api/v1/public/faqs is invalid.");
+  }
+
+  return merged;
 }

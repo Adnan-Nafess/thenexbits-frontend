@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import type { DownloadContent } from "@/services/download.service";
+import TrialRequestForm from "./TrialRequestForm";
 
 type Props = {
   content: DownloadContent;
@@ -101,6 +102,8 @@ export default function DownloadSections({ content }: Props) {
                 </div>
               </div>
             )}
+
+            <TrialRequestForm />
           </article>
 
           <article className="rounded-3xl bg-[#f2f7ff] p-7 sm:p-9">

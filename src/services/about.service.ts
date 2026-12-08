@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { getContentFromApi, isRecord } from "./contentApi";
 
 export type AboutHeroContent = {
@@ -93,6 +94,9 @@ function isAboutContent(value: unknown): value is AboutContent {
 }
 
 export async function getAboutContent(): Promise<AboutContent> {
+  "use cache";
+  cacheLife("minutes");
+
   const localContent: AboutContent = {
     hero: {
       eyebrow: "ABOUT THE NEXBIT",
@@ -206,9 +210,5 @@ export async function getAboutContent(): Promise<AboutContent> {
     },
   };
 
-  return getContentFromApi(
-    "/api/site/about",
-    localContent,
-    isAboutContent,
-  );
+  return getContentFromApi("/api/site/about", localContent, isAboutContent);
 }
